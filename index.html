@@ -3,677 +3,3007 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>色画用紙 三角形カット見積依頼アプリ</title>
-<!-- PDF化のための必要最小限のツール（インストール不要・オンライン環境で自動動作） -->
+<title>オリジナルフォトカレンダー作成スタジオ</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bebas+Neue&family=BIZ+UDGothic:wght@400;700&family=BIZ+UDMincho:wght@400;700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Dancing+Script:wght@600;700&family=Dela+Gothic+One&family=DotGothic16&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@400;700&family=Kiwi+Maru:wght@400;500&family=Klee+One:wght@400;600&family=Kosugi+Maru&family=M+PLUS+1p:wght@400;700&family=M+PLUS+Rounded+1c:wght@400;700&family=Montserrat:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;700&family=Reggae+One&family=Shippori+Mincho:wght@500;700&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&display=swap');
+
+  :root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --border: #cbd5e1;
+    --text-main: #1e293b;
+    --text-sub: #64748b;
+    --cal-accent: #1e3a8a;
+    --cal-weekday: #1e293b;
+    --cal-sun: #dc2626;
+    --cal-sat: #2563eb;
+    --cal-bg: #ffffff;
+    --cal-border: #cbd5e1;
+    --cal-font: 'Noto Sans JP', sans-serif;
+    --scale-factor: 1;
+    --font-size-mult: 1;
+    --month-num-scale: 1;
+    --day-num-scale: 1;
+    --day-offset-x: 0px;
+    --day-offset-y: 0px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Sidebar Controls */
+  .sidebar {
+    width: 395px;
+    min-width: 370px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    z-index: 20;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+  }
+
+  .sidebar-header {
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    background: #0f172a;
+    color: #fff;
+  }
+
+  .sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .sidebar-header p {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .sidebar-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .control-section {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #f8fafc;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    letter-spacing: 0.02em;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 5px;
+  }
+
+  .row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+
+  .row:last-child {
+    margin-bottom: 0;
+  }
+
+  .field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  input[type="number"],
+  input[type="text"],
+  select {
+    width: 100%;
+    padding: 5px 7px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12px;
+    background: #fff;
+    color: #0f172a;
+  }
+
+  input[type="color"] {
+    width: 100%;
+    height: 30px;
+    padding: 2px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn-secondary {
+    background: #fff;
+    border-color: #cbd5e1;
+    color: #334155;
+  }
+
+  .btn-secondary:hover {
+    background: #f1f5f9;
+  }
+
+  .btn-danger-outline {
+    background: #fff;
+    border-color: #fecaca;
+    color: #dc2626;
+  }
+
+  .btn-danger-outline:hover {
+    background: #fef2f2;
+  }
+
+  .btn-success {
+    background: #059669;
+    color: #fff;
+  }
+
+  .btn-success:hover {
+    background: #047857;
+  }
+
+  .btn-sm {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .btn-xs {
+    padding: 4px 7px;
+    font-size: 10.5px;
+  }
+
+  .btn-full {
+    width: 100%;
+  }
+
+  /* Custom Color Builder (RGB / HSL / HEX / CMYK) */
+  .color-chip-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    height: 30px;
+    padding: 3px 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .color-chip-btn.active {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+  }
+
+  .color-chip-swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid rgba(0,0,0,0.18);
+    flex-shrink: 0;
+  }
+
+  .color-chip-hex {
+    font-size: 10px;
+    font-family: monospace;
+    color: #334155;
+    font-weight: 700;
+  }
+
+  .color-studio {
+    margin-top: 7px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px;
+  }
+
+  .color-studio-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+
+  .color-target-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #1e3a8a;
+    background: #eff6ff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #bfdbfe;
+  }
+
+  .color-mode-tabs {
+    display: flex;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .color-mode-tab {
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    border: none;
+    background: #f8fafc;
+    color: #475569;
+    cursor: pointer;
+    border-right: 1px solid #cbd5e1;
+  }
+
+  .color-mode-tab:last-child {
+    border-right: none;
+  }
+
+  .color-mode-tab.active {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .color-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .color-slider-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .color-slider-label {
+    width: 16px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #475569;
+    text-align: center;
+  }
+
+  .color-slider-num {
+    width: 52px !important;
+    padding: 2px 4px !important;
+    font-size: 11px !important;
+    text-align: right;
+  }
+
+  /* Template Slots Styling */
+  .preset-slot-card {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 7px 8px;
+    margin-bottom: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .preset-slot-card:last-child {
+    margin-bottom: 0;
+  }
+
+  .preset-slot-card.saved {
+    border-left: 3px solid #2563eb;
+  }
+
+  .preset-slot-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .preset-name-input {
+    font-size: 11.5px !important;
+    font-weight: 700;
+    padding: 3px 6px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+  }
+
+  .preset-name-input:focus {
+    background: #fff !important;
+    border-color: #2563eb !important;
+    outline: none;
+  }
+
+  .preset-meta {
+    font-size: 10px;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .preset-actions {
+    display: flex;
+    gap: 4px;
+  }
+
+  .preset-backup-bar {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #93c5fd;
+  }
+
+  .preset-backup-bar .btn {
+    flex: 1;
+    font-size: 10.5px;
+    padding: 5px 6px;
+  }
+
+  .preset-toast {
+    font-size: 10.5px;
+    color: #059669;
+    font-weight: 700;
+    min-height: 15px;
+    margin-top: 5px;
+  }
+
+  .preset-toast.error {
+    color: #dc2626;
+  }
+
+  /* Segmented Align Buttons */
+  .align-group {
+    display: flex;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .align-btn {
+    flex: 1;
+    padding: 5px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    border: none;
+    background: transparent;
+    color: #475569;
+    cursor: pointer;
+    border-right: 1px solid #cbd5e1;
+    transition: all 0.12s;
+  }
+
+  .align-btn:last-child {
+    border-right: none;
+  }
+
+  .align-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Dropzone */
+  .dropzone {
+    border: 2px dashed #94a3b8;
+    border-radius: 8px;
+    padding: 11px 10px;
+    text-align: center;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .dropzone:hover,
+  .dropzone.dragover {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+
+  .dropzone p {
+    font-size: 12px;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  .dropzone span {
+    font-size: 10px;
+    color: #94a3b8;
+  }
+
+  /* Dimension Info Box */
+  .dim-readout {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 11px;
+    line-height: 1.55;
+    color: #334155;
+  }
+
+  .dim-readout strong {
+    color: #0f172a;
+  }
+
+  /* Sidebar Footer */
+  .sidebar-footer {
+    padding: 11px 16px;
+    border-top: 1px solid var(--border);
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .export-image-row {
+    display: flex;
+    gap: 6px;
+  }
+
+  .export-image-row .btn {
+    flex: 1;
+  }
+
+  /* Main Preview Workspace */
+  .workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .workspace-toolbar {
+    height: 42px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #475569;
+  }
+
+  .canvas-viewport {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 20px 20px;
+    position: relative;
+  }
+
+  /* Printable Paper Sheet (e.g., A4) */
+  .calendar-sheet {
+    background: #ffffff;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.16);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--cal-font);
+    user-select: none;
+    margin: auto 0;
+    flex-shrink: 0;
+  }
+
+  /* Linked Content Block (Photo + Calendar combined unit) */
+  .content-block {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--cal-bg);
+    overflow: visible;
+  }
+
+  /* Thin Cut Line + Corner Crop Marks when Content Block < Paper Sheet */
+  .content-block.has-cutline {
+    outline: 0.75pt dashed #64748b;
+  }
+
+  .crop-mark {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    display: none;
+    z-index: 12;
+  }
+
+  .content-block.has-cutline .crop-mark {
+    display: block;
+  }
+
+  .crop-tl {
+    top: -10px;
+    left: -10px;
+    border-right: 0.75pt solid #475569;
+    border-bottom: 0.75pt solid #475569;
+  }
+
+  .crop-tr {
+    top: -10px;
+    right: -10px;
+    border-left: 0.75pt solid #475569;
+    border-bottom: 0.75pt solid #475569;
+  }
+
+  .crop-bl {
+    bottom: -10px;
+    left: -10px;
+    border-right: 0.75pt solid #475569;
+    border-top: 0.75pt solid #475569;
+  }
+
+  .crop-br {
+    bottom: -10px;
+    right: -10px;
+    border-left: 0.75pt solid #475569;
+    border-top: 0.75pt solid #475569;
+  }
+
+  .cutline-badge {
+    position: absolute;
+    top: -18px;
+    left: 2px;
+    font-size: 9px;
+    color: #64748b;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+    display: none;
+    white-space: nowrap;
+  }
+
+  .content-block.has-cutline .cutline-badge {
+    display: block;
+  }
+
+  /* Photo Area */
+  .photo-section {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    flex-shrink: 0;
+  }
+
+  .photo-section:active {
+    cursor: grabbing;
+  }
+
+  .photo-section.hidden {
+    display: none;
+  }
+
+  .photo-placeholder {
+    text-align: center;
+    color: #64748b;
+    padding: 20px;
+    pointer-events: none;
+  }
+
+  .photo-placeholder p {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .photo-placeholder span {
+    font-size: 10.5px;
+  }
+
+  #uploadedPhoto {
+    position: absolute;
+    transform-origin: center center;
+    max-width: none;
+    pointer-events: none;
+    display: none;
+  }
+
+  /* Split Bar Handle between Photo and Calendar Area */
+  .split-handle {
+    height: 9px;
+    width: 100%;
+    background: rgba(37, 99, 235, 0.08);
+    border-top: 1px dashed rgba(37, 99, 235, 0.45);
+    border-bottom: 1px dashed rgba(37, 99, 235, 0.45);
+    cursor: ns-resize;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+
+  .split-handle:hover,
+  .split-handle.active {
+    background: rgba(37, 99, 235, 0.22);
+  }
+
+  .split-handle::after {
+    content: "";
+    width: 36px;
+    height: 3px;
+    border-radius: 2px;
+    background: #2563eb;
+  }
+
+  .split-handle.hidden {
+    display: none;
+  }
+
+  /* Calendar Text & Grid Area */
+  .calendar-body-section {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: calc(12px * var(--scale-factor)) calc(16px * var(--scale-factor));
+    overflow: hidden;
+    background: var(--cal-bg);
+    position: relative;
+    min-height: 0;
+  }
+
+  .cal-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: calc(8px * var(--scale-factor));
+    padding-bottom: calc(6px * var(--scale-factor));
+    border-bottom: 2px solid var(--cal-accent);
+  }
+
+  .cal-header.style-centered {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .cal-header.style-noline {
+    border-bottom: none;
+  }
+
+  .cal-header.style-banner {
+    background: var(--cal-accent);
+    color: #fff;
+    padding: calc(6px * var(--scale-factor)) calc(12px * var(--scale-factor));
+    border-radius: 4px;
+    border-bottom: none;
+  }
+
+  .cal-header.style-banner .cal-title-year,
+  .cal-header.style-banner .cal-title-month,
+  .cal-header.style-banner .cal-subtitle {
+    color: #fff !important;
+  }
+
+  .cal-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: calc(8px * var(--scale-factor));
+  }
+
+  .cal-title-month {
+    font-size: calc(26px * var(--scale-factor) * var(--font-size-mult) * var(--month-num-scale));
+    font-weight: 700;
+    color: var(--cal-accent);
+    line-height: 1.1;
+  }
+
+  .cal-title-year {
+    font-size: calc(14px * var(--scale-factor) * var(--font-size-mult));
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .cal-subtitle {
+    font-size: calc(12px * var(--scale-factor) * var(--font-size-mult));
+    color: #64748b;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .cal-main-content {
+    flex: 1;
+    display: flex;
+    gap: calc(10px * var(--scale-factor));
+    min-height: 0;
+  }
+
+  .cal-grid-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: calc(11px * var(--scale-factor) * var(--font-size-mult));
+    font-weight: 700;
+    padding-bottom: calc(4px * var(--scale-factor));
+    border-bottom: 1px solid var(--cal-border);
+  }
+
+  .cal-days {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-auto-rows: 1fr;
+    border-left: 1px solid var(--cal-border);
+    border-top: 1px solid var(--cal-border);
+  }
+
+  .day-cell {
+    border-right: 1px solid var(--cal-border);
+    border-bottom: 1px solid var(--cal-border);
+    padding: calc(3px * var(--scale-factor)) calc(4px * var(--scale-factor));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Grid Border Toggle States */
+  .cal-grid-wrapper.no-borders .cal-weekdays {
+    border-bottom: none;
+  }
+  .cal-grid-wrapper.no-borders .cal-days {
+    border-left: none;
+    border-top: none;
+  }
+  .cal-grid-wrapper.no-borders .day-cell {
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .day-cell.other-month {
+    background: rgba(248, 250, 252, 0.65);
+    opacity: 0.42;
+  }
+
+  .cal-grid-wrapper.no-borders .day-cell.other-month {
+    background: transparent;
+  }
+
+  /* Day Top Row with Alignment Support (Left / Center / Right) */
+  .day-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    position: relative;
+    z-index: 3;
+    width: 100%;
+  }
+
+  .day-top.align-left {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .day-top.align-center {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .day-top.align-right {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  /* Draggable Day Number across all cells synchronously */
+  .day-num {
+    display: inline-block;
+    font-size: calc(13px * var(--scale-factor) * var(--font-size-mult) * var(--day-num-scale));
+    font-weight: 700;
+    line-height: 1.1;
+    transform: translate(var(--day-offset-x), var(--day-offset-y));
+    cursor: move;
+    border-radius: 3px;
+    padding: 0 2px;
+    transition: background-color 0.12s;
+    flex-shrink: 0;
+  }
+
+  .day-num:hover {
+    background-color: rgba(37, 99, 235, 0.15);
+    outline: 1px dashed rgba(37, 99, 235, 0.7);
+  }
+
+  .day-num.dragging-active {
+    background-color: rgba(37, 99, 235, 0.25);
+    outline: 1px solid #2563eb;
+  }
+
+  /* Text Colors */
+  .weekday-text {
+    color: var(--cal-weekday);
+  }
+
+  .sun-text {
+    color: var(--cal-sun);
+  }
+
+  .sat-text {
+    color: var(--cal-sat);
+  }
+
+  .cal-memo-sidebar {
+    width: 24%;
+    border: 1px solid var(--cal-border);
+    border-radius: 4px;
+    padding: calc(6px * var(--scale-factor));
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cal-memo-sidebar.hidden {
+    display: none;
+  }
+
+  .memo-box-title {
+    font-size: calc(10px * var(--scale-factor) * var(--font-size-mult));
+    font-weight: 700;
+    color: var(--cal-accent);
+    border-bottom: 1px solid var(--cal-border);
+    padding-bottom: calc(3px * var(--scale-factor));
+    margin-bottom: calc(4px * var(--scale-factor));
+  }
+
+  .memo-box-content {
+    flex: 1;
+    font-size: calc(10px * var(--scale-factor) * var(--font-size-mult));
+    color: #334155;
+    outline: none;
+    line-height: 1.4;
+    user-select: text;
+  }
+
+  /* Outer Paper Sheet Resize Handles (Blue) */
+  .resize-edge-right {
+    position: absolute;
+    top: 0;
+    right: -6px;
+    width: 12px;
+    height: 100%;
+    cursor: ew-resize;
+    z-index: 15;
+  }
+
+  .resize-edge-bottom {
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 100%;
+    height: 12px;
+    cursor: ns-resize;
+    z-index: 15;
+  }
+
+  .resize-corner-br {
+    position: absolute;
+    right: -8px;
+    bottom: -8px;
+    width: 16px;
+    height: 16px;
+    background: #2563eb;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    cursor: nwse-resize;
+    z-index: 16;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+
+  /* Linked Content Block (Photo + Calendar) Resize Handles (Emerald Green) */
+  .content-edge-right {
+    position: absolute;
+    top: 0;
+    right: -5px;
+    width: 10px;
+    height: 100%;
+    cursor: ew-resize;
+    z-index: 17;
+  }
+
+  .content-edge-bottom {
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    cursor: ns-resize;
+    z-index: 17;
+  }
+
+  .content-corner-br {
+    position: absolute;
+    right: -7px;
+    bottom: -7px;
+    width: 15px;
+    height: 15px;
+    background: #059669;
+    border: 2px solid #fff;
+    border-radius: 3px;
+    cursor: nwse-resize;
+    z-index: 18;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.3);
+  }
+
+  /* Transparent PNG Export Capture Mode */
+  .calendar-sheet.transparent-capture,
+  .calendar-sheet.transparent-capture .content-block,
+  .calendar-sheet.transparent-capture .calendar-body-section,
+  .calendar-sheet.transparent-capture .day-cell.other-month {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .calendar-sheet.transparent-capture .photo-section.is-empty {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+
+  /* Floating HUD during drag */
+  .hud-tooltip {
+    position: fixed;
+    background: rgba(15, 23, 42, 0.92);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.5;
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  /* Print Styles: Preserve thin cutline & crop marks for trimming */
+  @media print {
     body {
-        font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-        background: #f0f2f5;
-        margin: 0;
-        padding: 20px;
-        color: #333;
+      background: #fff;
+      height: auto;
+      overflow: visible;
     }
-    h1 {
-        text-align: center;
-        font-size: 24px;
-        margin-bottom: 20px;
+    .sidebar,
+    .workspace-toolbar,
+    .split-handle,
+    .resize-edge-right,
+    .resize-edge-bottom,
+    .resize-corner-br,
+    .content-edge-right,
+    .content-edge-bottom,
+    .content-corner-br,
+    .cutline-badge,
+    .hud-tooltip {
+      display: none !important;
     }
-    .container {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
-        max-width: 1000px;
-        margin: 0 auto;
+    .workspace,
+    .canvas-viewport {
+      padding: 0 !important;
+      margin: 0 !important;
+      background: none !important;
+      overflow: visible !important;
+      display: block !important;
     }
-    .card {
-        background: #fff;
-        padding: 20px;
-        border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        flex: 1;
-        min-width: 320px;
+    .calendar-sheet {
+      box-shadow: none !important;
+      margin: 0 auto !important;
+      page-break-inside: avoid;
     }
-    .form-group {
-        margin-bottom: 15px;
+    .day-num:hover {
+      background-color: transparent !important;
+      outline: none !important;
     }
-    label {
-        display: block;
-        margin-bottom: 5px;
-        font-weight: bold;
-        font-size: 14px;
-    }
-    input[type="text"], input[type="number"], select {
-        width: 100%;
-        padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        box-sizing: border-box;
-        font-size: 14px;
-    }
-    .radio-group {
-        margin-bottom: 15px;
-        display: flex;
-        gap: 15px;
-        font-size: 14px;
-    }
-    .btn-block {
-        width: 100%;
-        background: #007BFF;
-        color: white;
-        border: none;
-        padding: 12px;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 16px;
-        font-weight: bold;
-        transition: background 0.3s;
-    }
-    .btn-block:hover {
-        background: #0056b3;
-    }
-    .action-btns {
-        display: flex;
-        gap: 10px;
-        margin-top: 20px;
-    }
-    .btn-export {
-        flex: 1;
-        background: #28a745;
-        color: white;
-        border: none;
-        padding: 12px;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 14px;
-        font-weight: bold;
-    }
-    .btn-export:hover {
-        background: #218838;
-    }
-    .btn-export-draw {
-        background: #17a2b8;
-    }
-    .btn-export-draw:hover {
-        background: #138496;
-    }
-    #previewSvgContainer {
-        width: 100%;
-        height: 350px;
-        border: 1px dashed #aaa;
-        background: #fafafa;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        border-radius: 4px;
-    }
-    /* 見積依頼書エリアのスタイル */
-    #orderDocument {
-        background: #fff;
-        padding: 20px;
-        border-radius: 8px;
-        margin-top: 30px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    }
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 15px;
-    }
-    th, td {
-        border: 1px solid #ddd;
-        padding: 10px;
-        text-align: center;
-        font-size: 14px;
-    }
-    th {
-        background: #f8f9fa;
-    }
-    .color-box {
-        display: inline-block;
-        width: 16px;
-        height: 16px;
-        border: 1px solid #ccc;
-        vertical-align: middle;
-        margin-right: 5px;
-    }
-
-    /* 印刷（PDF出力）専用のCSS設定 */
-    @media print {
-        body { margin: 0; padding: 0; background: #fff !important; }
-        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-
-        /* 発注書リスト出力モード */
-        body.print-mode-list #main-ui > h1,
-        body.print-mode-list #main-ui > .container:nth-of-type(1),
-        body.print-mode-list .action-btns {
-            display: none !important;
-        }
-        body.print-mode-list #orderDocument {
-            box-shadow: none !important; margin: 0 !important; padding: 0 !important;
-        }
-
-        /* 図面出力モード */
-        body.print-mode-draw #main-ui {
-            display: none !important;
-        }
-        body.print-mode-draw #printDrawArea {
-            display: flex !important;
-        }
-    }
+  }
 </style>
 </head>
 <body>
 
-<div id="main-ui">
-    <h1>色画用紙 三角形カット見積依頼アプリ</h1>
+  <!-- Left Control Panel -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1>フォト＆カスタムカレンダー</h1>
+      <p>デザイン3種保存・JSONバックアップ・12か月量産対応</p>
+    </div>
 
-    <div class="container">
-        <!-- 入力フォーム -->
-        <div class="card">
-            <h3>1. 仕様を入力</h3>
-            
-            <div class="form-group">
-                <label>お名前</label>
-                <input type="text" id="customerName" placeholder="例：山田 太郎">
+    <div class="sidebar-body">
+      <!-- 0. Design Presets (Save up to 3 templates in LocalStorage + JSON Backup) -->
+      <div class="control-section" style="background:#eff6ff;border-color:#bfdbfe;">
+        <div class="section-title" style="border-bottom-color:#bfdbfe;color:#1e3a8a;">
+          <span>★ デザイン設定の保存・読込（最大3種）</span>
+        </div>
+        <p style="font-size:10.5px;color:#475569;margin-bottom:7px;line-height:1.4;">
+          寸法・フォント・サイズ・色・数字位置など（写真と年月以外）を保存。読込後に写真と月だけ変えて12か月分を作れます。
+        </p>
+
+        <div id="presetSlotsContainer"></div>
+
+        <div class="preset-backup-bar">
+          <button type="button" class="btn btn-secondary" id="exportPresetsBtn" title="3つの設定スロットをJSONファイルとしてパソコンに保存します">
+            📤 ファイルへ書き出し
+          </button>
+          <button type="button" class="btn btn-secondary" id="importPresetsBtn" title="保存したJSONバックアップファイルから3つの設定を復元します">
+            📥 ファイルから読込
+          </button>
+          <input type="file" id="importPresetsInput" accept="application/json,.json" hidden>
+        </div>
+
+        <div class="preset-toast" id="presetToast"></div>
+      </div>
+
+      <!-- 1. Photo Upload & Controls -->
+      <div class="control-section">
+        <div class="section-title">
+          <span>1. 上部写真エリア（JPEG / PNG）</span>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="togglePhoto" checked> 表示
+          </label>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <p>クリックまたは写真をドラッグ＆ドロップ</p>
+          <span>JPEG / PNG 対応（上半分以上に配置）</span>
+          <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden>
+        </div>
+
+        <div id="photoControls" style="margin-top:8px;display:none;">
+          <div class="row">
+            <div class="field">
+              <label>ズーム倍率 (<span id="zoomVal">100</span>%)</label>
+              <input type="range" id="photoZoom" min="50" max="250" value="100">
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary btn-sm btn-full" id="fitBlockToPhotoBtn">
+              写真の縦横比に仕上りサイズを合わせる
+            </button>
+          </div>
+          <div class="row">
+            <button class="btn btn-secondary btn-sm btn-full" id="resetPhotoPosBtn">
+              写真位置・ズームを中央リセット
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Paper Size & Linked Photo+Calendar Finish Dimensions -->
+      <div class="control-section">
+        <div class="section-title">
+          <span>2. 印刷用紙寸法 と 仕上りサイズ（カットライン）</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>印刷用紙プリセット（外枠・青ハンドル）</label>
+            <select id="presetSelect">
+              <option value="210,297">A4 縦 (210 × 297 mm)</option>
+              <option value="297,210">A4 横 (297 × 210 mm)</option>
+              <option value="182,257">B5 縦 (182 × 257 mm)</option>
+              <option value="100,148">ハガキ縦 (100 × 148 mm)</option>
+              <option value="210,210">スクエア (210 × 210 mm)</option>
+              <option value="custom">カスタム（ドラッグ/数値入力）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>印刷用紙幅 (mm)</label>
+            <input type="number" id="sheetWidthMm" min="40" max="1000" value="210">
+          </div>
+          <div class="field">
+            <label>印刷用紙高さ (mm)</label>
+            <input type="number" id="sheetHeightMm" min="40" max="1000" value="297">
+          </div>
+        </div>
+
+        <div style="border-top:1px dashed #cbd5e1;margin:8px 0;padding-top:8px;">
+          <div class="row" style="margin-bottom:4px;">
+            <label style="color:#059669;font-weight:700;">■ 写真＋カレンダー仕上り寸法（緑ハンドル）</label>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>仕上り幅 (mm)</label>
+              <input type="number" id="contentWidthMm" min="30" max="1000" value="180">
+            </div>
+            <div class="field">
+              <label>仕上り高さ (mm)</label>
+              <input type="number" id="contentHeightMm" min="30" max="1000" value="260">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>写真エリア高さ比率 (<span id="photoRatioVal">58</span>%)</label>
+              <input type="range" id="photoRatioSlider" min="20" max="80" value="58">
+            </div>
+          </div>
+          <div class="row">
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="showCutlineToggle" checked>
+              用紙より小さい時に細いカットライン（トンボ付）を表示
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn btn-secondary btn-sm btn-full" id="syncFullPaperBtn">
+              仕上りサイズを用紙いっぱいに合わせる
+            </button>
+          </div>
+        </div>
+
+        <div class="dim-readout" id="dimReadout">
+          印刷用紙: <strong>210 × 297 mm</strong><br>
+          仕上り寸法: <strong>180 × 260 mm</strong> (写真高 151mm / 暦高 109mm)
+        </div>
+      </div>
+
+      <!-- 3. Day Alignment, Grid Borders & Text Colors -->
+      <div class="control-section">
+        <div class="section-title">
+          <span>3. 日にち揃え・マス線・文字色</span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>日にちの数字の揃え位置</label>
+            <div class="align-group" id="dayAlignGroup">
+              <button type="button" class="align-btn active" data-align="left">左揃い</button>
+              <button type="button" class="align-btn" data-align="center">中央</button>
+              <button type="button" class="align-btn" data-align="right">右揃い</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:6px;">
+          <div class="field">
+            <label>マスの枠線</label>
+            <select id="gridBorderSelect">
+              <option value="show">あり（枠線を表示）</option>
+              <option value="hide">なし（枠線を非表示）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>サイドメモ欄</label>
+            <select id="memoSidebarSelect">
+              <option value="hide">なし（広く使う）</option>
+              <option value="show">右側に表示</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:6px;">
+          <div class="field">
+            <label>平日・土曜日・日祝・アクセント色（クリックして下部のスライダーで作成）</label>
+            <div style="display:flex;gap:5px;">
+              <div style="flex:1;text-align:center;">
+                <button type="button" class="color-chip-btn active" data-target="weekday" id="chipBtnWeekday">
+                  <span class="color-chip-swatch" id="chipSwatchWeekday" style="background:#1e293b;"></span>
+                  <span class="color-chip-hex" id="chipHexWeekday">#1E293B</span>
+                </button>
+                <span style="font-size:10px;color:#475569;">平日</span>
+              </div>
+              <div style="flex:1;text-align:center;">
+                <button type="button" class="color-chip-btn" data-target="sat" id="chipBtnSat">
+                  <span class="color-chip-swatch" id="chipSwatchSat" style="background:#2563eb;"></span>
+                  <span class="color-chip-hex" id="chipHexSat">#2563EB</span>
+                </button>
+                <span style="font-size:10px;color:#2563eb;">土曜日</span>
+              </div>
+              <div style="flex:1;text-align:center;">
+                <button type="button" class="color-chip-btn" data-target="sun" id="chipBtnSun">
+                  <span class="color-chip-swatch" id="chipSwatchSun" style="background:#dc2626;"></span>
+                  <span class="color-chip-hex" id="chipHexSun">#DC2626</span>
+                </button>
+                <span style="font-size:10px;color:#dc2626;">日・祝日</span>
+              </div>
+              <div style="flex:1;text-align:center;">
+                <button type="button" class="color-chip-btn" data-target="accent" id="chipBtnAccent">
+                  <span class="color-chip-swatch" id="chipSwatchAccent" style="background:#1e3a8a;"></span>
+                  <span class="color-chip-hex" id="chipHexAccent">#1E3A8A</span>
+                </button>
+                <span style="font-size:10px;color:#1e3a8a;">アクセント</span>
+              </div>
             </div>
 
-            <div class="form-group">
-                <label>色画用紙の色 (16色)</label>
-                <select id="colorSelect">
-                    <!-- JavaScriptで生成 -->
-                </select>
-            </div>
-
-            <div id="boxInputGroup" class="form-group">
-                <label>辺1 × 辺2 × 辺3 (mm) <span style="font-weight:normal; font-size:12px;">※10mm〜320mm</span></label>
-                <div style="display:flex; gap:10px;">
-                    <input type="number" id="side1" placeholder="辺1" value="100" min="10" max="320">
-                    <span style="line-height:40px;">×</span>
-                    <input type="number" id="side2" placeholder="辺2" value="100" min="10" max="320">
-                    <span style="line-height:40px;">×</span>
-                    <input type="number" id="side3" placeholder="辺3" value="100" min="10" max="320">
+            <!-- Interactive Color Studio (RGB / HSL / HEX / CMYK) -->
+            <div class="color-studio" id="colorStudio">
+              <div class="color-studio-header">
+                <span class="color-target-badge" id="colorTargetBadge">編集中: 平日</span>
+                <div class="color-mode-tabs" id="colorModeTabs">
+                  <button type="button" class="color-mode-tab active" data-mode="rgb">RGB</button>
+                  <button type="button" class="color-mode-tab" data-mode="hsl">HSL</button>
+                  <button type="button" class="color-mode-tab" data-mode="cmyk">CMYK</button>
+                  <button type="button" class="color-mode-tab" data-mode="hex">HEX</button>
                 </div>
+              </div>
+              <div id="colorSlidersContainer"></div>
             </div>
+          </div>
+        </div>
+      </div>
 
-            <div class="form-group">
-                <label>角丸の有無</label>
-                <div class="radio-group">
-                    <label><input type="radio" name="rounded" value="none" checked> なし</label>
-                    <label><input type="radio" name="rounded" value="yes"> あり</label>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>個数</label>
-                <input type="number" id="quantity" value="10" min="1">
-            </div>
-
-            <button class="btn-block" onclick="addItem()">見積依頼リストに追加</button>
+      <!-- 4. Font & Synchronized Day Number Position -->
+      <div class="control-section">
+        <div class="section-title">
+          <span>4. フォント（23種）・サイズ・数字位置</span>
         </div>
 
-        <!-- プレビュー -->
-        <div class="card">
-            <h3>2. プレビュー</h3>
-            <div id="previewSvgContainer">
-                <svg id="previewSvg" width="100%" height="100%">
-                    <polygon id="previewPolygon" fill="#ccc" />
-                </svg>
-            </div>
+        <div class="row">
+          <div class="field">
+            <label>フォント種類（全23種類）</label>
+            <select id="fontSelect">
+              <optgroup label="日本語・ゴシック / モダン">
+                <option value="'Noto Sans JP', sans-serif">1. Noto Sans JP（標準ゴシック）</option>
+                <option value="'Zen Kaku Gothic New', sans-serif">2. Zen 角ゴシック New</option>
+                <option value="'M PLUS 1p', sans-serif">3. M PLUS 1p（スマートゴシック）</option>
+                <option value="'BIZ UDGothic', sans-serif">4. BIZ UDゴシック（ユニバーサル）</option>
+                <option value="'Dela Gothic One', sans-serif">5. Dela Gothic One（極太インパクト）</option>
+              </optgroup>
+              <optgroup label="日本語・明朝 / 筆 / 和風">
+                <option value="'Noto Serif JP', serif">6. Noto Serif JP（標準明朝）</option>
+                <option value="'Shippori Mincho', serif">7. しっぽり明朝（上品・繊細）</option>
+                <option value="'BIZ UDMincho', serif">8. BIZ UD明朝（くっきり明朝）</option>
+                <option value="'Kaisei Decol', serif">9. 解星デコール（装飾明朝）</option>
+                <option value="'Reggae One', sans-serif">10. レゲエ One（力強い筆風）</option>
+              </optgroup>
+              <optgroup label="日本語・丸ゴシック / 手書き / ポップ">
+                <option value="'M PLUS Rounded 1c', sans-serif">11. M PLUS Rounded（丸ゴシック）</option>
+                <option value="'Zen Maru Gothic', sans-serif">12. Zen 丸ゴシック（やさしい丸字）</option>
+                <option value="'Kosugi Maru', sans-serif">13. 小杉丸ゴシック</option>
+                <option value="'Kiwi Maru', serif">14. キウイ丸（ナチュラル）</option>
+                <option value="'Klee One', cursive">15. クレー One（教科書・手書き風）</option>
+                <option value="'Yusei Magic', sans-serif">16. 油性マジック（手書きマーカー）</option>
+                <option value="'Hachi Maru Pop', cursive">17. はちまるポップ（かわいい手書き）</option>
+                <option value="'DotGothic16', sans-serif">18. DotGothic16（レトロドット）</option>
+              </optgroup>
+              <optgroup label="欧文デザイン（数字・月名が映える書体）">
+                <option value="'Montserrat', 'Noto Sans JP', sans-serif">19. Montserrat（モダン幾何学）</option>
+                <option value="'Playfair Display', 'Noto Serif JP', serif">20. Playfair Display（高級雑誌風）</option>
+                <option value="'Bebas Neue', 'Noto Sans JP', sans-serif">21. Bebas Neue（ポスター縦長）</option>
+                <option value="'Cinzel', 'Noto Serif JP', serif">22. Cinzel（クラシック碑文体）</option>
+                <option value="'Dancing Script', 'Zen Maru Gothic', cursive">23. Dancing Script（エレガント筆記体）</option>
+              </optgroup>
+            </select>
+          </div>
         </div>
+
+        <div class="row">
+          <div class="field">
+            <label>全体の文字サイズ (<span id="overallFontVal">100</span>%)</label>
+            <input type="range" id="overallFontSlider" min="60" max="160" value="100">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>月の数字サイズ (<span id="monthNumSizeVal">100</span>%)</label>
+            <input type="range" id="monthNumSizeSlider" min="50" max="250" value="100">
+          </div>
+          <div class="field">
+            <label>日の数字サイズ (<span id="dayNumSizeVal">100</span>%)</label>
+            <input type="range" id="dayNumSizeSlider" min="60" max="220" value="100">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>日の数字位置（全マス連動）: <span id="dayPosReadout">X: 0px, Y: 0px</span></label>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="resetDayPosBtn">数字位置リセット</button>
+        </div>
+      </div>
+
+      <!-- 5. Year, Month & Design -->
+      <div class="control-section">
+        <div class="section-title"><span>5. 年月・ヘッダー様式・テーマ</span></div>
+        <div class="row">
+          <div class="field">
+            <label>西暦（年）</label>
+            <input type="number" id="yearInput" min="1970" max="2099">
+          </div>
+          <div class="field">
+            <label>月</label>
+            <select id="monthSelect">
+              <option value="1">1月</option>
+              <option value="2">2月</option>
+              <option value="3">3月</option>
+              <option value="4">4月</option>
+              <option value="5">5月</option>
+              <option value="6">6月</option>
+              <option value="7">7月</option>
+              <option value="8">8月</option>
+              <option value="9">9月</option>
+              <option value="10">10月</option>
+              <option value="11">11月</option>
+              <option value="12">12月</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>週の始まり</label>
+            <select id="weekStartSelect">
+              <option value="0">日曜始まり</option>
+              <option value="1">月曜始まり</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:4px;">
+          <div class="field">
+            <label>曜日表記</label>
+            <select id="weekdayLangSelect">
+              <option value="en">英語（SUN, MON...）</option>
+              <option value="ja">日本語（日, 月...）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ヘッダー様式</label>
+            <select id="headerStyleSelect">
+              <option value="standard">標準ライン</option>
+              <option value="noline">ライン無し</option>
+              <option value="centered">中央揃え</option>
+              <option value="banner">カラー帯</option>
+            </select>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- 見積依頼書リスト -->
-    <div class="container" style="display: block;">
-        <div id="orderDocument">
-            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px;">
-                <div style="font-size: 18px; font-weight: bold;"><span id="displayCustomerName"></span></div>
-                <div id="displayCurrentDate" style="font-size: 14px; color: #555;"></div>
+    <!-- Export Actions -->
+    <div class="sidebar-footer">
+      <button class="btn btn-success btn-full" id="downloadPdfBtn">
+        PDF保存（カットライン付・印刷用データをダウンロード）
+      </button>
+      <div class="export-image-row">
+        <button class="btn btn-primary btn-sm" id="downloadJpegBtn">
+          JPEG保存（画像出力）
+        </button>
+        <button class="btn btn-primary btn-sm" id="downloadPngBtn">
+          PNG保存（背景透明）
+        </button>
+      </div>
+      <button class="btn btn-secondary btn-full" id="printBtn">
+        ブラウザから直接印刷する
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <div class="workspace-toolbar">
+      <span>💡 <strong>緑ハンドル</strong>で写真＋カレンダー仕上りサイズを連動変更！用紙より小さいと周囲にカットラインが入ります</span>
+      <span id="zoomBadge">表示倍率: 100%</span>
+    </div>
+
+    <div class="canvas-viewport" id="viewport">
+      <!-- Outer Paper Sheet (e.g., A4) -->
+      <div class="calendar-sheet" id="calendarSheet">
+
+        <!-- Linked Photo + Calendar Content Block with Cutline -->
+        <div class="content-block" id="contentBlock">
+          <div class="cutline-badge" id="cutlineBadge">✂ CUT LINE: 180 × 260 mm</div>
+          <div class="crop-mark crop-tl"></div>
+          <div class="crop-mark crop-tr"></div>
+          <div class="crop-mark crop-bl"></div>
+          <div class="crop-mark crop-br"></div>
+
+          <!-- Upper Photo Frame -->
+          <div class="photo-section is-empty" id="photoSection">
+            <div class="photo-placeholder" id="photoPlaceholder">
+              <p>📷 ここに写真を挿入（上半分以上）</p>
+              <span>左パネルからJPEG/PNGを選択するか、ここへ直接ドロップしてください</span>
             </div>
-            
-            <h2>見積依頼書</h2>
-            <table id="orderTable">
-                <thead>
-                    <tr>
-                        <th>No.</th>
-                        <th>形状</th>
-                        <th>色</th>
-                        <th>寸法 (辺1×辺2×辺3)</th>
-                        <th>個数</th>
-                        <th>操作</th>
-                    </tr>
-                </thead>
-                <tbody id="orderListBody">
-                    <tr><td colspan="6" style="color:#777;">リストに追加された項目がここに表示されます</td></tr>
-                </tbody>
-            </table>
+            <img id="uploadedPhoto" alt="Calendar Photo">
+          </div>
+
+          <!-- Draggable Split Divider -->
+          <div class="split-handle" id="splitHandle" title="上下にドラッグして写真とカレンダーの高さ比率を変更"></div>
+
+          <!-- Lower Calendar Text & Grid -->
+          <div class="calendar-body-section" id="calendarBodySection">
+            <div class="cal-header" id="calHeader">
+              <div class="cal-title-group">
+                <span class="cal-title-month" id="displayMonth">12</span>
+                <span class="cal-title-year" id="displayYear">2026 DECEMBER</span>
+              </div>
+              <div class="cal-subtitle" contenteditable="true" id="calSubtitle">ORIGINAL PHOTO CALENDAR</div>
+            </div>
+
+            <div class="cal-main-content">
+              <div class="cal-grid-wrapper" id="calGridWrapper">
+                <div class="cal-weekdays" id="calWeekdays"></div>
+                <div class="cal-days" id="calDays"></div>
+              </div>
+              <div class="cal-memo-sidebar hidden" id="calMemoSidebar">
+                <div class="memo-box-title">MEMO / NOTES</div>
+                <div class="memo-box-content" contenteditable="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Linked Content Block Resize Handles (Emerald Green) -->
+          <div class="content-edge-right" id="resizeContentRight" title="ドラッグして写真＋カレンダーの幅を連動変更"></div>
+          <div class="content-edge-bottom" id="resizeContentBottom" title="ドラッグして写真＋カレンダーの高さを連動変更"></div>
+          <div class="content-corner-br" id="resizeContentCorner" title="ドラッグして写真＋カレンダーの縦横サイズを連動変更"></div>
         </div>
 
-        <div class="action-btns">
-            <button class="btn-export" onclick="exportOrderPDF()">見積依頼書をPDF出力</button>
-            <button class="btn-export btn-export-draw" onclick="exportDrawingPDF()">図面をPDF出力</button>
-        </div>
+        <!-- Outer Paper Sheet Resize Handles (Blue) -->
+        <div class="resize-edge-right" id="resizeSheetRight" title="ドラッグして印刷用紙の横幅を変更"></div>
+        <div class="resize-edge-bottom" id="resizeSheetBottom" title="ドラッグして印刷用紙の高さを変更"></div>
+        <div class="resize-corner-br" id="resizeSheetCorner" title="ドラッグして印刷用紙の縦横サイズを変更"></div>
+      </div>
     </div>
-</div>
+  </main>
 
-<!-- 図面プリント専用エリア（上下左右 5mm の隙間を設定） -->
-<div id="printDrawArea" style="display: none; flex-direction: column; padding: 5mm; box-sizing: border-box; background: #fff;">
-    <div style="display: flex; justify-content: space-between; align-items: center; height: 10mm; margin-bottom: 5mm; width: 100%;">
-        <div style="font-size: 18px; font-weight: bold;"><span id="drawCustomerName"></span></div>
-        <div id="drawCurrentDate" style="font-size: 14px; color: #555;"></div>
-    </div>
-    <div id="drawSvgContainer" style="display: flex; flex-direction: row; align-items: flex-start; gap: 5mm;"></div>
-</div>
+  <div class="hud-tooltip" id="hudTooltip"></div>
 
 <script>
-// 指定された16色の定義
-const colors = [
-    { name: 'くろ', en: 'Black', hex: '#000000' },
-    { name: 'くらいはいいろ', en: 'Dark Gray', hex: '#555555' },
-    { name: 'はいいろ', en: 'Gray', hex: '#808080' },
-    { name: 'こいこげちゃ', en: 'Dark Brown', hex: '#4A2511' },
-    { name: 'あか', en: 'Red', hex: '#E60012' },
-    { name: 'しゅいろ', en: 'Vermilion', hex: '#EA5506' },
-    { name: 'こいもも', en: 'Dark Peach', hex: '#E4007F' },
-    { name: 'サーモン', en: 'Salmon', hex: '#FF9E8C' },
-    { name: 'あかむらさき', en: 'Red Purple', hex: '#A50055' },
-    { name: 'むらさき', en: 'Purple', hex: '#800080' },
-    { name: 'あお', en: 'Blue', hex: '#0054A6' },
-    { name: 'みずいろ', en: 'Light Blue', hex: '#00A0E9' },
-    { name: 'レモン', en: 'Lemon', hex: '#FFF100' },
-    { name: 'エメラルド', en: 'Emerald', hex: '#00A968' },
-    { name: 'オリーブ', en: 'Olive', hex: '#6B6F2D' },
-    { name: 'うすみずいろ', en: 'Pale Light Blue', hex: '#A0D8EF' }
-];
+  const STORAGE_KEY = 'photo_calendar_design_presets_v1';
 
-let orderItems = [];
+  // State
+  const state = {
+    year: new Date().getFullYear(),
+    month: new Date().getMonth() + 1,
+    weekStart: 0, // 0: Sun, 1: Mon
+    weekdayLang: 'en', // 'en' | 'ja'
+    sheetWidthMm: 210,
+    sheetHeightMm: 297,
+    contentWidthMm: 180,
+    contentHeightMm: 260,
+    showCutline: true,
+    photoEnabled: true,
+    photoRatio: 58, // percentage of content block height
+    photoNaturalW: 0,
+    photoNaturalH: 0,
+    photoZoom: 100,
+    photoOffsetX: 0,
+    photoOffsetY: 0,
+    dayAlign: 'left', // 'left' | 'center' | 'right'
+    showGridBorders: true,
+    dayOffsetX: 0,
+    dayOffsetY: 0,
+    overallFontMult: 1.0,
+    monthNumScale: 1.0,
+    dayNumScale: 1.0,
+    fontFamily: "'Noto Sans JP', sans-serif",
+    headerStyle: 'standard',
+    memoSidebar: 'hide',
+    accentColor: '#1e3a8a',
+    weekdayColor: '#1e293b',
+    satColor: '#2563eb',
+    sunColor: '#dc2626',
+    subtitleText: 'ORIGINAL PHOTO CALENDAR',
+    pxPerMm: 2.5
+  };
 
-// 現在の日付と曜日を取得する関数
-function getCurrentDateString() {
-    const d = new Date();
-    const days = ['日', '月', '火', '水', '木', '金', '土'];
-    return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日(${days[d.getDay()]})`;
-}
+  // Active Color Studio State
+  let activeColorTarget = 'weekday'; // 'weekday' | 'sat' | 'sun' | 'accent'
+  let activeColorMode = 'rgb'; // 'rgb' | 'hsl' | 'cmyk' | 'hex'
 
-// 初期化処理
-window.onload = () => {
-    document.getElementById('displayCurrentDate').textContent = getCurrentDateString();
-    document.getElementById('displayCustomerName').textContent = ' 様';
-    document.getElementById('customerName').addEventListener('input', (e) => {
-        let name = e.target.value.trim();
-        document.getElementById('displayCustomerName').textContent = name ? (name + ' 様') : ' 様';
-    });
+  const monthNamesEn = [
+    "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
+    "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
+  ];
 
-    const colorSelect = document.getElementById('colorSelect');
-    colors.forEach((c, index) => {
-        const option = document.createElement('option');
-        option.value = index;
-        option.textContent = c.name;
-        colorSelect.appendChild(option);
-    });
+  // DOM Elements
+  const calendarSheet = document.getElementById('calendarSheet');
+  const contentBlock = document.getElementById('contentBlock');
+  const cutlineBadge = document.getElementById('cutlineBadge');
+  const photoSection = document.getElementById('photoSection');
+  const splitHandle = document.getElementById('splitHandle');
+  const calendarBodySection = document.getElementById('calendarBodySection');
+  const calGridWrapper = document.getElementById('calGridWrapper');
+  const uploadedPhoto = document.getElementById('uploadedPhoto');
+  const photoPlaceholder = document.getElementById('photoPlaceholder');
+  const hudTooltip = document.getElementById('hudTooltip');
+  const calSubtitle = document.getElementById('calSubtitle');
 
-    document.querySelectorAll('input, select').forEach(el => {
-        if (el.id !== 'customerName') el.addEventListener('input', updatePreview);
-    });
+  const yearInput = document.getElementById('yearInput');
+  const monthSelect = document.getElementById('monthSelect');
+  const weekStartSelect = document.getElementById('weekStartSelect');
+  const weekdayLangSelect = document.getElementById('weekdayLangSelect');
+  const sheetWidthMmInput = document.getElementById('sheetWidthMm');
+  const sheetHeightMmInput = document.getElementById('sheetHeightMm');
+  const contentWidthMmInput = document.getElementById('contentWidthMm');
+  const contentHeightMmInput = document.getElementById('contentHeightMm');
+  const presetSelect = document.getElementById('presetSelect');
+  const photoRatioSlider = document.getElementById('photoRatioSlider');
+  const photoRatioVal = document.getElementById('photoRatioVal');
+  const dimReadout = document.getElementById('dimReadout');
+  const dayPosReadout = document.getElementById('dayPosReadout');
+  const presetSlotsContainer = document.getElementById('presetSlotsContainer');
+  const presetToast = document.getElementById('presetToast');
 
-    updatePreview();
-};
+  yearInput.value = state.year;
+  monthSelect.value = state.month;
 
-// 3辺から三角形の頂点と実際の寸法を取得する関数
-function getTriangleDimensions(s1, s2, s3) {
-    // 三角形成立条件のチェック
-    if (s1 + s2 <= s3 || s1 + s3 <= s2 || s2 + s3 <= s1) {
-        return null; // 三角形が成立しない
+  // --- Color Conversion Utilities (RGB <-> HEX <-> HSL <-> CMYK) ---
+  function normalizeHex(hex) {
+    if (!hex || typeof hex !== 'string') return '#000000';
+    let h = hex.trim().replace(/^#/, '');
+    if (h.length === 3) {
+      h = h.split('').map(c => c + c).join('');
     }
-    
-    // 余弦定理を利用して頂点座標を計算（辺1を底辺とする）
-    let x = (s1 * s1 + s3 * s3 - s2 * s2) / (2 * s1);
-    let y = Math.sqrt(Math.max(0, s3 * s3 - x * x));
-    
-    let vertices = [
-        { x: 0, y: y }, // 左下の頂点
-        { x: s1, y: y }, // 右下の頂点
-        { x: x, y: 0 }  // 上の頂点
-    ];
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return '#000000';
+    return '#' + h.toLowerCase();
+  }
 
-    // Bounding box（外接矩形）の計算
-    let minX = Math.min(...vertices.map(v => v.x));
-    let maxX = Math.max(...vertices.map(v => v.x));
-    let minY = Math.min(...vertices.map(v => v.y));
-    let maxY = Math.max(...vertices.map(v => v.y));
-
-    // 左上が(0,0)になるように正規化
-    let normalizedVertices = vertices.map(v => ({ x: v.x - minX, y: v.y - minY }));
-    
+  function hexToRgb(hex) {
+    const clean = normalizeHex(hex).slice(1);
     return {
-        vertices: normalizedVertices,
-        actualW: maxX - minX,
-        actualH: maxY - minY,
-        s1, s2, s3
+      r: parseInt(clean.slice(0, 2), 16),
+      g: parseInt(clean.slice(2, 4), 16),
+      b: parseInt(clean.slice(4, 6), 16)
     };
-}
+  }
 
-// 角丸計算関数
-function getRoundedPolyline(vertices, radius) {
-    let newVertices = [];
-    let len = vertices.length;
-    for (let i = 0; i < len; i++) {
-        let p1 = vertices[(i - 1 + len) % len];
-        let p2 = vertices[i];
-        let p3 = vertices[(i + 1) % len];
+  function rgbToHex(r, g, b) {
+    const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+    return '#' + [clamp(r), clamp(g), clamp(b)]
+      .map(v => v.toString(16).padStart(2, '0'))
+      .join('');
+  }
 
-        let dx1 = p1.x - p2.x, dy1 = p1.y - p2.y;
-        let dist1 = Math.sqrt(dx1 * dx1 + dy1 * dy1);
-        let dx2 = p3.x - p2.x, dy2 = p3.y - p2.y;
-        let dist2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
-        
-        let D = Math.min(radius, dist1 / 2, dist2 / 2);
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      h /= 6;
+    }
+    return {
+      h: Math.round(h * 360),
+      s: Math.round(s * 100),
+      l: Math.round(l * 100)
+    };
+  }
 
-        let startX = p2.x + (dx1 / dist1) * D;
-        let startY = p2.y + (dy1 / dist1) * D;
-        let endX = p2.x + (dx2 / dist2) * D;
-        let endY = p2.y + (dy2 / dist2) * D;
+  function hslToRgb(h, s, l) {
+    h = ((h % 360) + 360) % 360 / 360;
+    s = Math.max(0, Math.min(100, s)) / 100;
+    l = Math.max(0, Math.min(100, l)) / 100;
+    let r, g, b;
+    if (s === 0) {
+      r = g = b = l;
+    } else {
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1 / 3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1 / 3);
+    }
+    return {
+      r: Math.round(r * 255),
+      g: Math.round(g * 255),
+      b: Math.round(b * 255)
+    };
+  }
 
-        let segments = 10;
-        for (let j = 0; j <= segments; j++) {
-            let t = j / segments;
-            let cx = Math.pow(1 - t, 2) * startX + 2 * (1 - t) * t * p2.x + Math.pow(t, 2) * endX;
-            let cy = Math.pow(1 - t, 2) * startY + 2 * (1 - t) * t * p2.y + Math.pow(t, 2) * endY;
-            newVertices.push({ x: cx, y: cy });
+  function rgbToCmyk(r, g, b) {
+    const rP = r / 255, gP = g / 255, bP = b / 255;
+    const k = 1 - Math.max(rP, gP, bP);
+    if (k >= 1) return { c: 0, m: 0, y: 0, k: 100 };
+    const c = (1 - rP - k) / (1 - k);
+    const m = (1 - gP - k) / (1 - k);
+    const y = (1 - bP - k) / (1 - k);
+    return {
+      c: Math.round(c * 100),
+      m: Math.round(m * 100),
+      y: Math.round(y * 100),
+      k: Math.round(k * 100)
+    };
+  }
+
+  function cmykToRgb(c, m, y, k) {
+    const cP = Math.max(0, Math.min(100, c)) / 100;
+    const mP = Math.max(0, Math.min(100, m)) / 100;
+    const yP = Math.max(0, Math.min(100, y)) / 100;
+    const kP = Math.max(0, Math.min(100, k)) / 100;
+    return {
+      r: Math.round(255 * (1 - cP) * (1 - kP)),
+      g: Math.round(255 * (1 - mP) * (1 - kP)),
+      b: Math.round(255 * (1 - yP) * (1 - kP))
+    };
+  }
+
+  function getTargetHex(target) {
+    if (target === 'weekday') return state.weekdayColor;
+    if (target === 'sat') return state.satColor;
+    if (target === 'sun') return state.sunColor;
+    return state.accentColor;
+  }
+
+  function setTargetHex(target, hexVal, reRenderControls = true) {
+    const cleanHex = normalizeHex(hexVal);
+    if (target === 'weekday') {
+      state.weekdayColor = cleanHex;
+      document.documentElement.style.setProperty('--cal-weekday', cleanHex);
+    } else if (target === 'sat') {
+      state.satColor = cleanHex;
+      document.documentElement.style.setProperty('--cal-sat', cleanHex);
+    } else if (target === 'sun') {
+      state.sunColor = cleanHex;
+      document.documentElement.style.setProperty('--cal-sun', cleanHex);
+    } else if (target === 'accent') {
+      state.accentColor = cleanHex;
+      document.documentElement.style.setProperty('--cal-accent', cleanHex);
+    }
+    syncColorChipsUI();
+    if (reRenderControls) renderColorStudioControls();
+  }
+
+  function syncColorChipsUI() {
+    const map = [
+      { key: 'weekday', swatchId: 'chipSwatchWeekday', hexId: 'chipHexWeekday', val: state.weekdayColor },
+      { key: 'sat', swatchId: 'chipSwatchSat', hexId: 'chipHexSat', val: state.satColor },
+      { key: 'sun', swatchId: 'chipSwatchSun', hexId: 'chipHexSun', val: state.sunColor },
+      { key: 'accent', swatchId: 'chipSwatchAccent', hexId: 'chipHexAccent', val: state.accentColor }
+    ];
+    map.forEach(item => {
+      const h = normalizeHex(item.val);
+      document.getElementById(item.swatchId).style.background = h;
+      document.getElementById(item.hexId).textContent = h.toUpperCase();
+    });
+  }
+
+  function renderColorStudioControls() {
+    const container = document.getElementById('colorSlidersContainer');
+    const badge = document.getElementById('colorTargetBadge');
+    const targetNames = {
+      weekday: '編集中: 平日',
+      sat: '編集中: 土曜日',
+      sun: '編集中: 日・祝日',
+      accent: '編集中: アクセント色'
+    };
+    badge.textContent = targetNames[activeColorTarget] || '編集中';
+
+    const currentHex = normalizeHex(getTargetHex(activeColorTarget));
+    const rgb = hexToRgb(currentHex);
+    container.innerHTML = '';
+
+    const createSliderRow = (labelTxt, min, max, val, accentHex, onValChange) => {
+      const row = document.createElement('div');
+      row.className = 'color-slider-row';
+
+      const lbl = document.createElement('span');
+      lbl.className = 'color-slider-label';
+      lbl.textContent = labelTxt;
+
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.min = min;
+      slider.max = max;
+      slider.value = val;
+      if (accentHex) slider.style.accentColor = accentHex;
+
+      const num = document.createElement('input');
+      num.type = 'number';
+      num.className = 'color-slider-num';
+      num.min = min;
+      num.max = max;
+      num.value = val;
+
+      slider.addEventListener('input', () => {
+        const v = Number(slider.value);
+        num.value = v;
+        onValChange(v);
+      });
+
+      num.addEventListener('input', () => {
+        const v = Math.max(min, Math.min(max, Number(num.value) || 0));
+        slider.value = v;
+        onValChange(v);
+      });
+
+      row.appendChild(lbl);
+      row.appendChild(slider);
+      row.appendChild(num);
+      return row;
+    };
+
+    if (activeColorMode === 'rgb') {
+      const stateRgb = { ...rgb };
+      const updateFromRgb = () => setTargetHex(activeColorTarget, rgbToHex(stateRgb.r, stateRgb.g, stateRgb.b), false);
+      container.appendChild(createSliderRow('R', 0, 255, stateRgb.r, '#dc2626', (v) => { stateRgb.r = v; updateFromRgb(); }));
+      container.appendChild(createSliderRow('G', 0, 255, stateRgb.g, '#16a34a', (v) => { stateRgb.g = v; updateFromRgb(); }));
+      container.appendChild(createSliderRow('B', 0, 255, stateRgb.b, '#2563eb', (v) => { stateRgb.b = v; updateFromRgb(); }));
+    } else if (activeColorMode === 'hsl') {
+      const stateHsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+      const updateFromHsl = () => {
+        const c = hslToRgb(stateHsl.h, stateHsl.s, stateHsl.l);
+        setTargetHex(activeColorTarget, rgbToHex(c.r, c.g, c.b), false);
+      };
+      container.appendChild(createSliderRow('H', 0, 360, stateHsl.h, '#7c3aed', (v) => { stateHsl.h = v; updateFromHsl(); }));
+      container.appendChild(createSliderRow('S', 0, 100, stateHsl.s, '#0284c7', (v) => { stateHsl.s = v; updateFromHsl(); }));
+      container.appendChild(createSliderRow('L', 0, 100, stateHsl.l, '#475569', (v) => { stateHsl.l = v; updateFromHsl(); }));
+    } else if (activeColorMode === 'cmyk') {
+      const stateCmyk = rgbToCmyk(rgb.r, rgb.g, rgb.b);
+      const updateFromCmyk = () => {
+        const c = cmykToRgb(stateCmyk.c, stateCmyk.m, stateCmyk.y, stateCmyk.k);
+        setTargetHex(activeColorTarget, rgbToHex(c.r, c.g, c.b), false);
+      };
+      container.appendChild(createSliderRow('C', 0, 100, stateCmyk.c, '#06b6d4', (v) => { stateCmyk.c = v; updateFromCmyk(); }));
+      container.appendChild(createSliderRow('M', 0, 100, stateCmyk.m, '#ec4899', (v) => { stateCmyk.m = v; updateFromCmyk(); }));
+      container.appendChild(createSliderRow('Y', 0, 100, stateCmyk.y, '#eab308', (v) => { stateCmyk.y = v; updateFromCmyk(); }));
+      container.appendChild(createSliderRow('K', 0, 100, stateCmyk.k, '#1e293b', (v) => { stateCmyk.k = v; updateFromCmyk(); }));
+    } else if (activeColorMode === 'hex') {
+      const row = document.createElement('div');
+      row.className = 'color-slider-row';
+
+      const lbl = document.createElement('span');
+      lbl.className = 'color-slider-label';
+      lbl.style.width = '28px';
+      lbl.textContent = 'HEX';
+
+      const hexInput = document.createElement('input');
+      hexInput.type = 'text';
+      hexInput.value = currentHex.toUpperCase();
+      hexInput.maxLength = 7;
+      hexInput.style.fontFamily = 'monospace';
+      hexInput.style.fontWeight = '700';
+
+      const nativePicker = document.createElement('input');
+      nativePicker.type = 'color';
+      nativePicker.value = currentHex;
+      nativePicker.style.width = '46px';
+      nativePicker.style.height = '26px';
+
+      hexInput.addEventListener('input', () => {
+        let val = hexInput.value.trim();
+        if (!val.startsWith('#')) val = '#' + val;
+        if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) {
+          const norm = normalizeHex(val);
+          nativePicker.value = norm;
+          setTargetHex(activeColorTarget, norm, false);
         }
+      });
+
+      nativePicker.addEventListener('input', () => {
+        const norm = normalizeHex(nativePicker.value);
+        hexInput.value = norm.toUpperCase();
+        setTargetHex(activeColorTarget, norm, false);
+      });
+
+      row.appendChild(lbl);
+      row.appendChild(hexInput);
+      row.appendChild(nativePicker);
+      container.appendChild(row);
     }
-    return newVertices;
-}
+  }
 
-// プレビューの更新
-function updatePreview() {
-    const s1 = Math.max(0, parseFloat(document.getElementById('side1').value) || 0);
-    const s2 = Math.max(0, parseFloat(document.getElementById('side2').value) || 0);
-    const s3 = Math.max(0, parseFloat(document.getElementById('side3').value) || 0);
-    const colorIndex = document.getElementById('colorSelect').value;
-    const colorHex = colors[colorIndex].hex;
+  document.querySelectorAll('.color-chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.color-chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeColorTarget = btn.dataset.target;
+      renderColorStudioControls();
+    });
+  });
 
-    let dim = getTriangleDimensions(s1, s2, s3);
-    const svg = document.getElementById('previewSvg');
-    const polygon = document.getElementById('previewPolygon');
+  document.querySelectorAll('#colorModeTabs .color-mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('#colorModeTabs .color-mode-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeColorMode = tab.dataset.mode;
+      renderColorStudioControls();
+    });
+  });
 
-    if (!dim) {
-        // 三角形が作れない場合は描画を消す
-        polygon.setAttribute('points', '');
-        return;
+  // --- LocalStorage Preset System (Up to 3 slots, excludes photo & year/month) ---
+  function loadAllPresetsFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [null, null, null];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [null, null, null];
+      return [parsed[0] || null, parsed[1] || null, parsed[2] || null];
+    } catch (e) {
+      console.error(e);
+      return [null, null, null];
     }
+  }
 
-    let drawVertices = dim.vertices;
-
-    if (document.querySelector('input[name="rounded"]:checked').value === 'yes') {
-        let radius = Math.min(s1, s2, s3) * 0.05; // 一番短い辺の長さを基準にする
-        drawVertices = getRoundedPolyline(dim.vertices, radius);
+  function saveAllPresetsToStorage(presets) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+    } catch (e) {
+      alert('ブラウザのローカルストレージへの保存に失敗しました。');
     }
+  }
 
-    if (drawVertices.length > 0) {
-        let minX = Math.min(...drawVertices.map(v => v.x));
-        let maxX = Math.max(...drawVertices.map(v => v.x));
-        let minY = Math.min(...drawVertices.map(v => v.y));
-        let maxY = Math.max(...drawVertices.map(v => v.y));
-        let w = maxX - minX;
-        let h = maxY - minY;
-        
-        if(w === 0) w = 1; 
-        if(h === 0) h = 1;
+  function showPresetToast(msg, isError = false) {
+    presetToast.textContent = msg;
+    if (isError) presetToast.classList.add('error');
+    else presetToast.classList.remove('error');
 
-        let pad = Math.max(w, h) * 0.1; 
-        svg.setAttribute('viewBox', `${minX - pad} ${minY - pad} ${w + pad * 2} ${h + pad * 2}`);
-        
-        polygon.setAttribute('points', drawVertices.map(v => `${v.x},${v.y}`).join(' '));
-        polygon.setAttribute('fill', colorHex);
-        
-        if (colorHex.toUpperCase() === '#FFFFFF') {
-            polygon.setAttribute('stroke', '#ccc');
-            polygon.setAttribute('stroke-width', (w+h)*0.005);
-        } else {
-            polygon.setAttribute('stroke', 'none');
-        }
-    }
-}
+    clearTimeout(showPresetToast._timer);
+    showPresetToast._timer = setTimeout(() => {
+      presetToast.textContent = '';
+      presetToast.classList.remove('error');
+    }, 3500);
+  }
 
-// リストへ追加
-function addItem() {
-    const shapeName = "三角形";
-    const s1 = Math.max(0, parseFloat(document.getElementById('side1').value) || 0);
-    const s2 = Math.max(0, parseFloat(document.getElementById('side2').value) || 0);
-    const s3 = Math.max(0, parseFloat(document.getElementById('side3').value) || 0);
-    const qty = parseInt(document.getElementById('quantity').value);
-    const colorObj = colors[document.getElementById('colorSelect').value];
-    const isRounded = document.querySelector('input[name="rounded"]:checked').value === 'yes';
+  function buildCurrentDesignSnapshot(slotName) {
+    return {
+      name: slotName,
+      savedAt: new Date().toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      weekStart: state.weekStart,
+      weekdayLang: state.weekdayLang,
+      sheetWidthMm: Math.round(state.sheetWidthMm),
+      sheetHeightMm: Math.round(state.sheetHeightMm),
+      contentWidthMm: Math.round(state.contentWidthMm),
+      contentHeightMm: Math.round(state.contentHeightMm),
+      showCutline: state.showCutline,
+      photoEnabled: state.photoEnabled,
+      photoRatio: Math.round(state.photoRatio),
+      dayAlign: state.dayAlign,
+      showGridBorders: state.showGridBorders,
+      dayOffsetX: Math.round(state.dayOffsetX),
+      dayOffsetY: Math.round(state.dayOffsetY),
+      overallFontMult: state.overallFontMult,
+      monthNumScale: state.monthNumScale,
+      dayNumScale: state.dayNumScale,
+      fontFamily: state.fontFamily,
+      headerStyle: state.headerStyle,
+      memoSidebar: state.memoSidebar,
+      accentColor: state.accentColor,
+      weekdayColor: state.weekdayColor,
+      satColor: state.satColor,
+      sunColor: state.sunColor,
+      subtitleText: calSubtitle.textContent
+    };
+  }
 
-    if (isNaN(qty) || qty < 1) {
-        alert("個数は1以上を指定してください。"); return;
-    }
+  function applyDesignSnapshot(preset) {
+    if (!preset) return;
 
-    let totalQty = orderItems.reduce((sum, item) => sum + item.qty, 0) + qty;
-    if (orderItems.length >= 10 || totalQty > 100) {
-        alert("10種類、総枚数が100枚を超える場合はお問合せフォームよりご連絡ください。");
-        return;
-    }
+    state.weekStart = preset.weekStart ?? 0;
+    state.weekdayLang = preset.weekdayLang ?? 'en';
+    state.sheetWidthMm = preset.sheetWidthMm ?? 210;
+    state.sheetHeightMm = preset.sheetHeightMm ?? 297;
+    state.contentWidthMm = preset.contentWidthMm ?? 180;
+    state.contentHeightMm = preset.contentHeightMm ?? 260;
+    state.showCutline = preset.showCutline ?? true;
+    state.photoEnabled = preset.photoEnabled ?? true;
+    state.photoRatio = preset.photoRatio ?? 58;
+    state.dayAlign = preset.dayAlign ?? 'left';
+    state.showGridBorders = preset.showGridBorders ?? true;
+    state.dayOffsetX = preset.dayOffsetX ?? 0;
+    state.dayOffsetY = preset.dayOffsetY ?? 0;
+    state.overallFontMult = preset.overallFontMult ?? 1.0;
+    state.monthNumScale = preset.monthNumScale ?? 1.0;
+    state.dayNumScale = preset.dayNumScale ?? 1.0;
+    state.fontFamily = preset.fontFamily ?? "'Noto Sans JP', sans-serif";
+    state.headerStyle = preset.headerStyle ?? 'standard';
+    state.memoSidebar = preset.memoSidebar ?? 'hide';
+    state.accentColor = preset.accentColor ?? '#1e3a8a';
+    state.weekdayColor = preset.weekdayColor ?? '#1e293b';
+    state.satColor = preset.satColor ?? '#2563eb';
+    state.sunColor = preset.sunColor ?? '#dc2626';
+    state.subtitleText = preset.subtitleText ?? 'ORIGINAL PHOTO CALENDAR';
 
-    const dim = getTriangleDimensions(s1, s2, s3);
-    if (!dim) {
-        alert("【エラー】入力された3辺の長さでは三角形を作ることができません。"); return;
-    }
+    // Sync UI Controls
+    weekStartSelect.value = String(state.weekStart);
+    weekdayLangSelect.value = state.weekdayLang;
+    document.getElementById('togglePhoto').checked = state.photoEnabled;
+    document.getElementById('showCutlineToggle').checked = state.showCutline;
 
-    const roundS1 = Math.round(s1 * 10) / 10;
-    const roundS2 = Math.round(s2 * 10) / 10;
-    const roundS3 = Math.round(s3 * 10) / 10;
+    // Paper preset dropdown match
+    const combo = `${Math.round(state.sheetWidthMm)},${Math.round(state.sheetHeightMm)}`;
+    const hasOption = Array.from(presetSelect.options).some(opt => opt.value === combo);
+    presetSelect.value = hasOption ? combo : 'custom';
 
-    let isError = false;
-    if (roundS1 < 10 || roundS1 > 320 || roundS2 < 10 || roundS2 > 320 || roundS3 < 10 || roundS3 > 320) isError = true;
-
-    if (isError) {
-        alert("【警告】寸法が範囲外です。入力値を確認してください。"); return;
-    }
-
-    let drawVertices = dim.vertices;
-    if (isRounded) {
-        let radius = Math.min(s1, s2, s3) * 0.05;
-        drawVertices = getRoundedPolyline(dim.vertices, radius);
-    }
-
-    const sizeText = `辺1:${roundS1} × 辺2:${roundS2} × 辺3:${roundS3}mm`;
-
-    orderItems.push({
-        shapeName: shapeName + (isRounded ? " (角丸)" : ""), 
-        sizeText, 
-        color: colorObj, 
-        qty, 
-        actualW: dim.actualW,
-        actualH: dim.actualH,
-        vertices: drawVertices
+    // Day alignment buttons
+    document.querySelectorAll('#dayAlignGroup .align-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.align === state.dayAlign);
     });
 
-    renderTable();
-}
+    // Grid border & Memo sidebar
+    document.getElementById('gridBorderSelect').value = state.showGridBorders ? 'show' : 'hide';
+    document.getElementById('memoSidebarSelect').value = state.memoSidebar;
+    const sb = document.getElementById('calMemoSidebar');
+    if (state.memoSidebar === 'show') sb.classList.remove('hidden');
+    else sb.classList.add('hidden');
 
-// リストから削除
-function removeItem(index) {
-    orderItems.splice(index, 1);
-    renderTable();
-}
+    // Colors
+    document.documentElement.style.setProperty('--cal-weekday', state.weekdayColor);
+    document.documentElement.style.setProperty('--cal-sat', state.satColor);
+    document.documentElement.style.setProperty('--cal-sun', state.sunColor);
+    document.documentElement.style.setProperty('--cal-accent', state.accentColor);
+    syncColorChipsUI();
+    renderColorStudioControls();
 
-// テーブル描画
-function renderTable() {
-    const tbody = document.getElementById('orderListBody');
-    tbody.innerHTML = '';
-    if(orderItems.length === 0){
-        tbody.innerHTML = '<tr><td colspan="6" style="color:#777;">リストに追加された項目がここに表示されます</td></tr>';
-        return;
+    // Font & Sizes
+    document.getElementById('fontSelect').value = state.fontFamily;
+    document.documentElement.style.setProperty('--cal-font', state.fontFamily);
+
+    const overallPct = Math.round(state.overallFontMult * 100);
+    document.getElementById('overallFontSlider').value = overallPct;
+    document.getElementById('overallFontVal').textContent = overallPct;
+
+    const monthNumPct = Math.round(state.monthNumScale * 100);
+    document.getElementById('monthNumSizeSlider').value = monthNumPct;
+    document.getElementById('monthNumSizeVal').textContent = monthNumPct;
+
+    const dayNumPct = Math.round(state.dayNumScale * 100);
+    document.getElementById('dayNumSizeSlider').value = dayNumPct;
+    document.getElementById('dayNumSizeVal').textContent = dayNumPct;
+
+    // Header style & Subtitle
+    document.getElementById('headerStyleSelect').value = state.headerStyle;
+    const h = document.getElementById('calHeader');
+    h.classList.remove('style-centered', 'style-banner', 'style-noline');
+    if (state.headerStyle === 'centered') h.classList.add('style-centered');
+    if (state.headerStyle === 'banner') h.classList.add('style-banner');
+    if (state.headerStyle === 'noline') h.classList.add('style-noline');
+    calSubtitle.textContent = state.subtitleText;
+
+    // Re-render and apply layout/positions (keeping current Year, Month & Photo intact!)
+    renderCalendar();
+    updateDimensions();
+    updateTypographyAndPositions();
+  }
+
+  function renderPresetSlots() {
+    const presets = loadAllPresetsFromStorage();
+    presetSlotsContainer.innerHTML = '';
+
+    for (let i = 0; i < 3; i++) {
+      const p = presets[i];
+      const defaultName = `デザイン設定 ${i + 1}`;
+      const card = document.createElement('div');
+      card.className = `preset-slot-card ${p ? 'saved' : ''}`;
+
+      const header = document.createElement('div');
+      header.className = 'preset-slot-header';
+
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.className = 'preset-name-input';
+      nameInput.value = p ? p.name : defaultName;
+      nameInput.placeholder = defaultName;
+      nameInput.title = '設定名を変更できます';
+
+      // Auto-rename if already saved
+      nameInput.addEventListener('change', () => {
+        const currentPresets = loadAllPresetsFromStorage();
+        if (currentPresets[i]) {
+          currentPresets[i].name = nameInput.value.trim() || defaultName;
+          saveAllPresetsToStorage(currentPresets);
+          showPresetToast(`スロット${i + 1}の名前を更新しました`);
+        }
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'preset-actions';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'btn btn-primary btn-xs';
+      saveBtn.textContent = '保存';
+      saveBtn.title = '現在の寸法・フォント・文字サイズ・色などをこのスロットに保存';
+      saveBtn.addEventListener('click', () => {
+        const currentPresets = loadAllPresetsFromStorage();
+        const nameToSave = nameInput.value.trim() || defaultName;
+        currentPresets[i] = buildCurrentDesignSnapshot(nameToSave);
+        saveAllPresetsToStorage(currentPresets);
+        renderPresetSlots();
+        showPresetToast(`✓ 「${nameToSave}」を保存しました`);
+      });
+
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'btn btn-secondary btn-xs';
+      loadBtn.textContent = '読込';
+      loadBtn.disabled = !p;
+      if (!p) loadBtn.style.opacity = '0.45';
+      loadBtn.title = '保存したデザイン設定を呼び出します（写真と年月は維持）';
+      loadBtn.addEventListener('click', () => {
+        const currentPresets = loadAllPresetsFromStorage();
+        if (!currentPresets[i]) return;
+        applyDesignSnapshot(currentPresets[i]);
+        showPresetToast(`✓ 「${currentPresets[i].name}」を読み込みました`);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-danger-outline btn-xs';
+      delBtn.textContent = '削除';
+      delBtn.disabled = !p;
+      if (!p) delBtn.style.opacity = '0.4';
+      delBtn.title = 'このスロットの保存データを消去';
+      delBtn.addEventListener('click', () => {
+        const currentPresets = loadAllPresetsFromStorage();
+        currentPresets[i] = null;
+        saveAllPresetsToStorage(currentPresets);
+        renderPresetSlots();
+        showPresetToast(`スロット${i + 1}を削除しました`);
+      });
+
+      actions.appendChild(saveBtn);
+      actions.appendChild(loadBtn);
+      actions.appendChild(delBtn);
+
+      header.appendChild(nameInput);
+      header.appendChild(actions);
+
+      const meta = document.createElement('div');
+      meta.className = 'preset-meta';
+      if (p) {
+        meta.innerHTML = `<span>仕上り ${p.contentWidthMm}×${p.contentHeightMm}mm / 文字 ${Math.round((p.overallFontMult || 1) * 100)}%</span><span>${p.savedAt || ''}</span>`;
+      } else {
+        meta.innerHTML = `<span>未保存（空きスロット）</span><span>-</span>`;
+      }
+
+      card.appendChild(header);
+      card.appendChild(meta);
+      presetSlotsContainer.appendChild(card);
     }
-    orderItems.forEach((item, index) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${index + 1}</td>
-            <td>${item.shapeName}</td>
-            <td><span class="color-box" style="background-color:${item.color.hex};"></span> ${item.color.name}</td>
-            <td>${item.sizeText}</td>
-            <td>${item.qty} 枚</td>
-            <td><button onclick="removeItem(${index})" style="background:#dc3545; color:#fff; border:none; padding:6px 12px; font-size:12px; border-radius:4px; cursor:pointer;">削除</button></td>
+  }
+
+  // --- JSON File Export & Import (Backup Feature) ---
+  document.getElementById('exportPresetsBtn').addEventListener('click', () => {
+    const presets = loadAllPresetsFromStorage();
+    const hasAny = presets.some(item => item !== null);
+    if (!hasAny) {
+      showPresetToast('保存済みのデザイン設定がありません（先にいずれかのスロットへ保存してください）', true);
+      return;
+    }
+
+    const backupPayload = {
+      app: 'photo-calendar-creator',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      presets: presets
+    };
+
+    const jsonStr = JSON.stringify(backupPayload, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+
+    const now = new Date();
+    const dateStamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `calendar-design-presets-${dateStamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showPresetToast('✓ 3スロット分の設定をJSONファイルに書き出しました');
+  });
+
+  const importPresetsInput = document.getElementById('importPresetsInput');
+  document.getElementById('importPresetsBtn').addEventListener('click', () => {
+    importPresetsInput.value = '';
+    importPresetsInput.click();
+  });
+
+  importPresetsInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        let importedList = null;
+
+        if (parsed && Array.isArray(parsed.presets)) {
+          importedList = parsed.presets;
+        } else if (Array.isArray(parsed)) {
+          importedList = parsed;
+        }
+
+        if (!importedList) {
+          showPresetToast('エラー: カレンダー設定用のJSONファイルではありません', true);
+          return;
+        }
+
+        const sanitized = [0, 1, 2].map(idx => {
+          const item = importedList[idx];
+          if (!item || typeof item !== 'object') return null;
+          return {
+            ...item,
+            name: typeof item.name === 'string' && item.name.trim() ? item.name.trim() : `デザイン設定 ${idx + 1}`
+          };
+        });
+
+        saveAllPresetsToStorage(sanitized);
+        renderPresetSlots();
+
+        const firstValid = sanitized.find(item => item !== null);
+        if (firstValid) {
+          applyDesignSnapshot(firstValid);
+          showPresetToast(`✓ ファイルを読み込み、「${firstValid.name}」を反映しました`);
+        } else {
+          showPresetToast('✓ バックアップファイルを読み込みました（中身は空でした）');
+        }
+      } catch (err) {
+        console.error(err);
+        showPresetToast('エラー: JSONファイルの読み込みに失敗しました', true);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  // Japanese Holiday Calculation (used only for coloring Sundays & Holidays)
+  function getJapaneseHolidayDays(year, month) {
+    const holidays = {};
+    const add = (d) => { holidays[d] = true; };
+
+    const nthWeekday = (y, m, weekday, n) => {
+      const first = new Date(y, m - 1, 1).getDay();
+      const offset = (weekday - first + 7) % 7;
+      return 1 + offset + (n - 1) * 7;
+    };
+
+    const vernalEquinox = Math.floor(20.8431 + 0.242194 * (year - 1980) - Math.floor((year - 1980) / 4));
+    const autumnalEquinox = Math.floor(23.2488 + 0.242194 * (year - 1980) - Math.floor((year - 1980) / 4));
+
+    if (month === 1) {
+      add(1);
+      add(nthWeekday(year, 1, 1, 2));
+    } else if (month === 2) {
+      add(11);
+      add(23);
+    } else if (month === 3) {
+      add(vernalEquinox);
+    } else if (month === 4) {
+      add(29);
+    } else if (month === 5) {
+      add(3);
+      add(4);
+      add(5);
+    } else if (month === 7) {
+      add(nthWeekday(year, 7, 1, 3));
+    } else if (month === 8) {
+      add(11);
+    } else if (month === 9) {
+      add(nthWeekday(year, 9, 1, 3));
+      add(autumnalEquinox);
+    } else if (month === 10) {
+      add(nthWeekday(year, 10, 1, 2));
+    } else if (month === 11) {
+      add(3);
+      add(23);
+    }
+
+    const daysInMonth = new Date(year, month, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) {
+      if (holidays[d]) {
+        const dow = new Date(year, month - 1, d).getDay();
+        if (dow === 0) {
+          let sub = d + 1;
+          while (holidays[sub]) sub++;
+          if (sub <= daysInMonth) add(sub);
+        }
+      }
+    }
+
+    for (let d = 2; d < daysInMonth; d++) {
+      if (!holidays[d] && holidays[d - 1] && holidays[d + 1]) {
+        add(d);
+      }
+    }
+
+    return holidays;
+  }
+
+  // Update CSS variables for synchronous day number position & font scales
+  function updateTypographyAndPositions() {
+    document.documentElement.style.setProperty('--font-size-mult', state.overallFontMult.toFixed(2));
+    document.documentElement.style.setProperty('--month-num-scale', state.monthNumScale.toFixed(2));
+    document.documentElement.style.setProperty('--day-num-scale', state.dayNumScale.toFixed(2));
+    document.documentElement.style.setProperty('--day-offset-x', `${Math.round(state.dayOffsetX)}px`);
+    document.documentElement.style.setProperty('--day-offset-y', `${Math.round(state.dayOffsetY)}px`);
+
+    dayPosReadout.textContent = `X: ${Math.round(state.dayOffsetX)}px, Y: ${Math.round(state.dayOffsetY)}px`;
+  }
+
+  // Synchronized Dragging of Day Numbers
+  let isDraggingDay = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let initialOffsetX = 0;
+  let initialOffsetY = 0;
+
+  function attachDaySyncDrag(el) {
+    el.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      isDraggingDay = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      initialOffsetX = state.dayOffsetX;
+      initialOffsetY = state.dayOffsetY;
+
+      document.querySelectorAll('.day-num').forEach(node => node.classList.add('dragging-active'));
+      hudTooltip.style.display = 'block';
+      hudTooltip.style.left = `${e.clientX + 14}px`;
+      hudTooltip.style.top = `${e.clientY + 14}px`;
+      hudTooltip.innerHTML = `全マスの日の数字を同期移動中<br>X: ${Math.round(initialOffsetX)}px, Y: ${Math.round(initialOffsetY)}px`;
+    });
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDraggingDay) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+
+    const sampleCell = document.querySelector('.day-cell');
+    const maxDx = sampleCell ? sampleCell.clientWidth : 90;
+    const maxDy = sampleCell ? sampleCell.clientHeight : 70;
+
+    state.dayOffsetX = Math.max(-maxDx, Math.min(maxDx, initialOffsetX + dx));
+    state.dayOffsetY = Math.max(-maxDy, Math.min(maxDy, initialOffsetY + dy));
+
+    updateTypographyAndPositions();
+
+    hudTooltip.style.left = `${e.clientX + 14}px`;
+    hudTooltip.style.top = `${e.clientY + 14}px`;
+    hudTooltip.innerHTML = `全マスの日の数字を同期移動中<br>X: ${Math.round(state.dayOffsetX)}px, Y: ${Math.round(state.dayOffsetY)}px`;
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (isDraggingDay) {
+      document.querySelectorAll('.day-num').forEach(node => node.classList.remove('dragging-active'));
+      isDraggingDay = false;
+      hudTooltip.style.display = 'none';
+    }
+  });
+
+  // Render Calendar Grid (Clean day numbers only)
+  function renderCalendar() {
+    const y = state.year;
+    const m = state.month;
+    document.getElementById('displayMonth').textContent = m;
+    document.getElementById('displayYear').textContent = `${y} ${monthNamesEn[m - 1]}`;
+
+    const weekdaysEl = document.getElementById('calWeekdays');
+    const daysEl = document.getElementById('calDays');
+    weekdaysEl.innerHTML = '';
+    daysEl.innerHTML = '';
+
+    const labels = state.weekdayLang === 'ja'
+      ? (state.weekStart === 0
+          ? ['日', '月', '火', '水', '木', '金', '土']
+          : ['月', '火', '水', '木', '金', '土', '日'])
+      : (state.weekStart === 0
+          ? ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+          : ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']);
+
+    labels.forEach(lbl => {
+      const div = document.createElement('div');
+      div.textContent = lbl;
+      if (lbl === 'SUN' || lbl === '日') div.classList.add('sun-text');
+      else if (lbl === 'SAT' || lbl === '土') div.classList.add('sat-text');
+      else div.classList.add('weekday-text');
+      weekdaysEl.appendChild(div);
+    });
+
+    const firstDayDow = new Date(y, m - 1, 1).getDay();
+    const startOffset = (firstDayDow - state.weekStart + 7) % 7;
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const prevMonthDays = new Date(y, m - 1, 0).getDate();
+    const holidays = getJapaneseHolidayDays(y, m);
+
+    const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+    for (let i = 0; i < totalCells; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'day-cell';
+
+      let dayNum, isCurrent = false, dow;
+      if (i < startOffset) {
+        dayNum = prevMonthDays - startOffset + i + 1;
+        cell.classList.add('other-month');
+        dow = (state.weekStart + i) % 7;
+      } else if (i >= startOffset + daysInMonth) {
+        dayNum = i - (startOffset + daysInMonth) + 1;
+        cell.classList.add('other-month');
+        dow = (state.weekStart + i) % 7;
+      } else {
+        dayNum = i - startOffset + 1;
+        isCurrent = true;
+        dow = (state.weekStart + i) % 7;
+      }
+
+      const top = document.createElement('div');
+      top.className = `day-top align-${state.dayAlign}`;
+
+      const numSpan = document.createElement('span');
+      numSpan.className = 'day-num';
+      numSpan.textContent = dayNum;
+      numSpan.title = "ドラッグすると全マスの日の数字が連動して移動します";
+
+      if (isCurrent && holidays[dayNum]) {
+        numSpan.classList.add('sun-text');
+      } else if (dow === 0) {
+        numSpan.classList.add('sun-text');
+      } else if (dow === 6) {
+        numSpan.classList.add('sat-text');
+      } else {
+        numSpan.classList.add('weekday-text');
+      }
+
+      attachDaySyncDrag(numSpan);
+      top.appendChild(numSpan);
+
+      cell.appendChild(top);
+      daysEl.appendChild(cell);
+    }
+
+    if (state.showGridBorders) {
+      calGridWrapper.classList.remove('no-borders');
+    } else {
+      calGridWrapper.classList.add('no-borders');
+    }
+  }
+
+  // Update Paper Sheet & Linked Content Block (Photo + Calendar) Dimensions
+  function updateDimensions(skipSyncInput = null) {
+    state.sheetWidthMm = Math.min(1000, Math.max(40, state.sheetWidthMm));
+    state.sheetHeightMm = Math.min(1000, Math.max(40, state.sheetHeightMm));
+    state.contentWidthMm = Math.min(state.sheetWidthMm, Math.max(30, state.contentWidthMm));
+    state.contentHeightMm = Math.min(state.sheetHeightMm, Math.max(30, state.contentHeightMm));
+
+    const sheetWPx = Math.round(state.sheetWidthMm * state.pxPerMm);
+    const sheetHPx = Math.round(state.sheetHeightMm * state.pxPerMm);
+    calendarSheet.style.width = `${sheetWPx}px`;
+    calendarSheet.style.height = `${sheetHPx}px`;
+
+    const contentWPx = Math.round(state.contentWidthMm * state.pxPerMm);
+    const contentHPx = Math.round(state.contentHeightMm * state.pxPerMm);
+    contentBlock.style.width = `${contentWPx}px`;
+    contentBlock.style.height = `${contentHPx}px`;
+
+    const isSmallerThanPaper =
+      Math.round(state.contentWidthMm) < Math.round(state.sheetWidthMm) ||
+      Math.round(state.contentHeightMm) < Math.round(state.sheetHeightMm);
+
+    if (state.showCutline && isSmallerThanPaper) {
+      contentBlock.classList.add('has-cutline');
+      cutlineBadge.textContent = `✂ CUT LINE: ${Math.round(state.contentWidthMm)} × ${Math.round(state.contentHeightMm)} mm`;
+    } else {
+      contentBlock.classList.remove('has-cutline');
+    }
+
+    let photoHeightMm = 0;
+    let calHeightMm = state.contentHeightMm;
+
+    if (state.photoEnabled) {
+      photoSection.classList.remove('hidden');
+      splitHandle.classList.remove('hidden');
+      photoSection.style.height = `${state.photoRatio}%`;
+      photoHeightMm = Math.round(state.contentHeightMm * state.photoRatio / 100);
+      calHeightMm = Math.round(state.contentHeightMm - photoHeightMm);
+    } else {
+      photoSection.classList.add('hidden');
+      splitHandle.classList.add('hidden');
+      calHeightMm = Math.round(state.contentHeightMm);
+    }
+
+    const calHPx = Math.round(calHeightMm * state.pxPerMm);
+    const baseRef = Math.min(contentWPx / 540, calHPx / 320);
+    const clampedScale = Math.max(0.38, Math.min(1.65, baseRef));
+    calendarSheet.style.setProperty('--scale-factor', clampedScale.toFixed(3));
+
+    if (skipSyncInput !== sheetWidthMmInput) sheetWidthMmInput.value = Math.round(state.sheetWidthMm);
+    if (skipSyncInput !== sheetHeightMmInput) sheetHeightMmInput.value = Math.round(state.sheetHeightMm);
+    if (skipSyncInput !== contentWidthMmInput) contentWidthMmInput.value = Math.round(state.contentWidthMm);
+    if (skipSyncInput !== contentHeightMmInput) contentHeightMmInput.value = Math.round(state.contentHeightMm);
+    photoRatioSlider.value = Math.round(state.photoRatio);
+    photoRatioVal.textContent = Math.round(state.photoRatio);
+
+    dimReadout.innerHTML = `
+      印刷用紙: <strong>${Math.round(state.sheetWidthMm)} × ${Math.round(state.sheetHeightMm)} mm</strong><br>
+      仕上り寸法: <strong>${Math.round(state.contentWidthMm)} × ${Math.round(state.contentHeightMm)} mm</strong>
+      ${state.photoEnabled ? `(写真高 ${photoHeightMm}mm / 暦高 ${calHeightMm}mm)` : ''}
+    `;
+
+    updatePhotoTransform();
+  }
+
+  // Photo Positioning & Zoom
+  function updatePhotoTransform() {
+    if (!state.photoNaturalW || !state.photoEnabled) return;
+    const frameW = photoSection.clientWidth;
+    const frameH = photoSection.clientHeight;
+    if (!frameW || !frameH) return;
+
+    const coverScale = Math.max(frameW / state.photoNaturalW, frameH / state.photoNaturalH);
+    const finalScale = coverScale * (state.photoZoom / 100);
+
+    uploadedPhoto.style.width = `${state.photoNaturalW * finalScale}px`;
+    uploadedPhoto.style.height = `${state.photoNaturalH * finalScale}px`;
+    uploadedPhoto.style.transform = `translate(${state.photoOffsetX}px, ${state.photoOffsetY}px)`;
+  }
+
+  // Load Image File (Centers new photo cleanly without overwriting saved layout dimensions)
+  function handleImageFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      uploadedPhoto.onload = () => {
+        state.photoNaturalW = uploadedPhoto.naturalWidth;
+        state.photoNaturalH = uploadedPhoto.naturalHeight;
+        state.photoZoom = 100;
+        state.photoOffsetX = 0;
+        state.photoOffsetY = 0;
+        document.getElementById('photoZoom').value = 100;
+        document.getElementById('zoomVal').textContent = 100;
+
+        uploadedPhoto.style.display = 'block';
+        photoPlaceholder.style.display = 'none';
+        photoSection.classList.remove('is-empty');
+        document.getElementById('photoControls').style.display = 'block';
+
+        updatePhotoTransform();
+      };
+      uploadedPhoto.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Optional button: Adapt Content Block Aspect Ratio to Photo
+  function fitBlockToPhoto() {
+    if (!state.photoNaturalW || !state.photoNaturalH) return;
+    const imgRatio = state.photoNaturalW / state.photoNaturalH;
+    const w = state.contentWidthMm;
+    const idealPhotoH = w / imgRatio;
+    const targetPhotoRatio = imgRatio >= 1.3 ? 55 : (imgRatio >= 0.9 ? 62 : 68);
+    let totalH = Math.round(idealPhotoH / (targetPhotoRatio / 100));
+
+    if (totalH > state.sheetHeightMm - 10) {
+      const maxH = state.sheetHeightMm - 16;
+      const scaleDown = maxH / totalH;
+      state.contentWidthMm = Math.max(30, Math.round(w * scaleDown));
+      totalH = maxH;
+    }
+
+    state.photoRatio = targetPhotoRatio;
+    state.contentHeightMm = Math.max(30, Math.min(state.sheetHeightMm, totalH));
+    state.photoOffsetX = 0;
+    state.photoOffsetY = 0;
+    state.photoZoom = 100;
+    document.getElementById('photoZoom').value = 100;
+    document.getElementById('zoomVal').textContent = 100;
+    updateDimensions();
+  }
+
+  // Drag Photo inside Frame
+  let isDraggingPhoto = false, startPhotoX = 0, startPhotoY = 0;
+  photoSection.addEventListener('mousedown', (e) => {
+    if (!state.photoNaturalW) return;
+    isDraggingPhoto = true;
+    startPhotoX = e.clientX - state.photoOffsetX;
+    startPhotoY = e.clientY - state.photoOffsetY;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (isDraggingPhoto) {
+      state.photoOffsetX = e.clientX - startPhotoX;
+      state.photoOffsetY = e.clientY - startPhotoY;
+      updatePhotoTransform();
+    }
+  });
+
+  window.addEventListener('mouseup', () => {
+    isDraggingPhoto = false;
+  });
+
+  // Draggable Resize Handles
+  function setupDragResize(handleEl, mode) {
+    handleEl.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startSheetW = state.sheetWidthMm;
+      const startSheetH = state.sheetHeightMm;
+      const startContentW = state.contentWidthMm;
+      const startContentH = state.contentHeightMm;
+      const startRatio = state.photoRatio;
+      const contentRect = contentBlock.getBoundingClientRect();
+
+      if (mode === 'split') handleEl.classList.add('active');
+      hudTooltip.style.display = 'block';
+
+      const onMove = (ev) => {
+        const dxMm = (ev.clientX - startX) / state.pxPerMm;
+        const dyMm = (ev.clientY - startY) / state.pxPerMm;
+
+        if (mode === 'split') {
+          const deltaPct = ((ev.clientY - startY) / contentRect.height) * 100;
+          state.photoRatio = Math.max(20, Math.min(80, startRatio + deltaPct));
+        } else if (mode.startsWith('content')) {
+          if (mode === 'contentRight' || mode === 'contentCorner') {
+            state.contentWidthMm = Math.max(30, Math.min(state.sheetWidthMm, startContentW + dxMm * 2));
+          }
+          if (mode === 'contentBottom' || mode === 'contentCorner') {
+            state.contentHeightMm = Math.max(30, Math.min(state.sheetHeightMm, startContentH + dyMm * 2));
+          }
+        } else {
+          const wasSynced =
+            Math.round(startContentW) === Math.round(startSheetW) &&
+            Math.round(startContentH) === Math.round(startSheetH);
+
+          if (mode === 'sheetRight' || mode === 'sheetCorner') {
+            state.sheetWidthMm = Math.max(40, Math.min(1000, startSheetW + dxMm));
+            if (wasSynced) state.contentWidthMm = state.sheetWidthMm;
+          }
+          if (mode === 'sheetBottom' || mode === 'sheetCorner') {
+            state.sheetHeightMm = Math.max(40, Math.min(1000, startSheetH + dyMm));
+            if (wasSynced) state.contentHeightMm = state.sheetHeightMm;
+          }
+          presetSelect.value = 'custom';
+        }
+
+        updateDimensions();
+
+        const contentRatio = (state.contentWidthMm / Math.max(1, state.contentHeightMm)).toFixed(2);
+        hudTooltip.style.left = `${ev.clientX + 14}px`;
+        hudTooltip.style.top = `${ev.clientY + 14}px`;
+        hudTooltip.innerHTML = `
+          印刷用紙: ${Math.round(state.sheetWidthMm)} × ${Math.round(state.sheetHeightMm)} mm<br>
+          仕上り（カット線）: ${Math.round(state.contentWidthMm)} × ${Math.round(state.contentHeightMm)} mm (比率 ${contentRatio}:1)
         `;
-        tbody.appendChild(tr);
+      };
+
+      const onUp = () => {
+        if (mode === 'split') handleEl.classList.remove('active');
+        hudTooltip.style.display = 'none';
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      };
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
     });
-}
+  }
 
-// -----------------------------------------------------
-// 確実にPDFダウンロードを行う処理
-// -----------------------------------------------------
+  setupDragResize(splitHandle, 'split');
+  setupDragResize(document.getElementById('resizeContentRight'), 'contentRight');
+  setupDragResize(document.getElementById('resizeContentBottom'), 'contentBottom');
+  setupDragResize(document.getElementById('resizeContentCorner'), 'contentCorner');
+  setupDragResize(document.getElementById('resizeSheetRight'), 'sheetRight');
+  setupDragResize(document.getElementById('resizeSheetBottom'), 'sheetBottom');
+  setupDragResize(document.getElementById('resizeSheetCorner'), 'sheetCorner');
 
-// 見積依頼書のPDF出力
-async function exportOrderPDF() {
-    if (orderItems.length === 0) {
-        alert("見積依頼リストが空です。"); return;
+  // Event Listeners
+  const dropzone = document.getElementById('dropzone');
+  const photoInput = document.getElementById('photoInput');
+
+  dropzone.addEventListener('click', () => photoInput.click());
+  photoInput.addEventListener('change', (e) => handleImageFile(e.target.files[0]));
+
+  [dropzone, photoSection].forEach(el => {
+    el.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    el.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    el.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) handleImageFile(e.dataTransfer.files[0]);
+    });
+  });
+
+  document.getElementById('togglePhoto').addEventListener('change', (e) => {
+    state.photoEnabled = e.target.checked;
+    updateDimensions();
+  });
+
+  document.getElementById('photoZoom').addEventListener('input', (e) => {
+    state.photoZoom = Number(e.target.value);
+    document.getElementById('zoomVal').textContent = state.photoZoom;
+    updatePhotoTransform();
+  });
+
+  document.getElementById('fitBlockToPhotoBtn').addEventListener('click', fitBlockToPhoto);
+  document.getElementById('resetPhotoPosBtn').addEventListener('click', () => {
+    state.photoZoom = 100;
+    state.photoOffsetX = 0;
+    state.photoOffsetY = 0;
+    document.getElementById('photoZoom').value = 100;
+    document.getElementById('zoomVal').textContent = 100;
+    updatePhotoTransform();
+  });
+
+  // Paper & Linked Content Block Numeric Inputs (Allow smooth typing without forcing 420 mid-input)
+  presetSelect.addEventListener('change', (e) => {
+    if (e.target.value === 'custom') return;
+    const [w, h] = e.target.value.split(',').map(Number);
+    state.sheetWidthMm = w;
+    state.sheetHeightMm = h;
+    updateDimensions();
+  });
+
+  sheetWidthMmInput.addEventListener('input', (e) => {
+    const raw = e.target.value.trim();
+    if (raw === '') return;
+    const val = Number(raw);
+    if (Number.isNaN(val)) return;
+    state.sheetWidthMm = Math.max(40, Math.min(1000, val));
+    presetSelect.value = 'custom';
+    updateDimensions(sheetWidthMmInput);
+  });
+  sheetWidthMmInput.addEventListener('blur', () => {
+    if (sheetWidthMmInput.value.trim() === '') sheetWidthMmInput.value = Math.round(state.sheetWidthMm);
+    updateDimensions();
+  });
+
+  sheetHeightMmInput.addEventListener('input', (e) => {
+    const raw = e.target.value.trim();
+    if (raw === '') return;
+    const val = Number(raw);
+    if (Number.isNaN(val)) return;
+    state.sheetHeightMm = Math.max(40, Math.min(1000, val));
+    presetSelect.value = 'custom';
+    updateDimensions(sheetHeightMmInput);
+  });
+  sheetHeightMmInput.addEventListener('blur', () => {
+    if (sheetHeightMmInput.value.trim() === '') sheetHeightMmInput.value = Math.round(state.sheetHeightMm);
+    updateDimensions();
+  });
+
+  contentWidthMmInput.addEventListener('input', (e) => {
+    const raw = e.target.value.trim();
+    if (raw === '') return;
+    const val = Number(raw);
+    if (Number.isNaN(val)) return;
+    state.contentWidthMm = Math.max(30, Math.min(state.sheetWidthMm, val));
+    updateDimensions(contentWidthMmInput);
+  });
+  contentWidthMmInput.addEventListener('blur', () => {
+    if (contentWidthMmInput.value.trim() === '') contentWidthMmInput.value = Math.round(state.contentWidthMm);
+    updateDimensions();
+  });
+
+  contentHeightMmInput.addEventListener('input', (e) => {
+    const raw = e.target.value.trim();
+    if (raw === '') return;
+    const val = Number(raw);
+    if (Number.isNaN(val)) return;
+    state.contentHeightMm = Math.max(30, Math.min(state.sheetHeightMm, val));
+    updateDimensions(contentHeightMmInput);
+  });
+  contentHeightMmInput.addEventListener('blur', () => {
+    if (contentHeightMmInput.value.trim() === '') contentHeightMmInput.value = Math.round(state.contentHeightMm);
+    updateDimensions();
+  });
+
+  document.getElementById('showCutlineToggle').addEventListener('change', (e) => {
+    state.showCutline = e.target.checked;
+    updateDimensions();
+  });
+
+  document.getElementById('syncFullPaperBtn').addEventListener('click', () => {
+    state.contentWidthMm = state.sheetWidthMm;
+    state.contentHeightMm = state.sheetHeightMm;
+    updateDimensions();
+  });
+
+  photoRatioSlider.addEventListener('input', (e) => {
+    state.photoRatio = Number(e.target.value);
+    updateDimensions();
+  });
+
+  // Day Alignment Buttons (Left / Center / Right)
+  document.querySelectorAll('#dayAlignGroup .align-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#dayAlignGroup .align-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.dayAlign = btn.dataset.align;
+      document.querySelectorAll('.day-top').forEach(el => {
+        el.classList.remove('align-left', 'align-center', 'align-right');
+        el.classList.add(`align-${state.dayAlign}`);
+      });
+    });
+  });
+
+  // Grid Borders Toggle
+  document.getElementById('gridBorderSelect').addEventListener('change', (e) => {
+    state.showGridBorders = e.target.value === 'show';
+    if (state.showGridBorders) calGridWrapper.classList.remove('no-borders');
+    else calGridWrapper.classList.add('no-borders');
+  });
+
+  // Font & Position Sliders/Resets
+  document.getElementById('overallFontSlider').addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    state.overallFontMult = val / 100;
+    document.getElementById('overallFontVal').textContent = val;
+    updateTypographyAndPositions();
+  });
+
+  document.getElementById('monthNumSizeSlider').addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    state.monthNumScale = val / 100;
+    document.getElementById('monthNumSizeVal').textContent = val;
+    updateTypographyAndPositions();
+  });
+
+  document.getElementById('dayNumSizeSlider').addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    state.dayNumScale = val / 100;
+    document.getElementById('dayNumSizeVal').textContent = val;
+    updateTypographyAndPositions();
+  });
+
+  document.getElementById('resetDayPosBtn').addEventListener('click', () => {
+    state.dayOffsetX = 0;
+    state.dayOffsetY = 0;
+    updateTypographyAndPositions();
+  });
+
+  yearInput.addEventListener('change', (e) => {
+    state.year = Number(e.target.value) || 2026;
+    renderCalendar();
+  });
+
+  monthSelect.addEventListener('change', (e) => {
+    state.month = Number(e.target.value);
+    renderCalendar();
+  });
+
+  weekStartSelect.addEventListener('change', (e) => {
+    state.weekStart = Number(e.target.value);
+    renderCalendar();
+  });
+
+  weekdayLangSelect.addEventListener('change', (e) => {
+    state.weekdayLang = e.target.value;
+    renderCalendar();
+  });
+
+  document.getElementById('memoSidebarSelect').addEventListener('change', (e) => {
+    state.memoSidebar = e.target.value;
+    const sb = document.getElementById('calMemoSidebar');
+    if (state.memoSidebar === 'show') sb.classList.remove('hidden');
+    else sb.classList.add('hidden');
+  });
+
+  document.getElementById('fontSelect').addEventListener('change', (e) => {
+    state.fontFamily = e.target.value;
+    document.documentElement.style.setProperty('--cal-font', state.fontFamily);
+  });
+
+  document.getElementById('headerStyleSelect').addEventListener('change', (e) => {
+    state.headerStyle = e.target.value;
+    const h = document.getElementById('calHeader');
+    h.classList.remove('style-centered', 'style-banner', 'style-noline');
+    if (state.headerStyle === 'centered') h.classList.add('style-centered');
+    if (state.headerStyle === 'banner') h.classList.add('style-banner');
+    if (state.headerStyle === 'noline') h.classList.add('style-noline');
+  });
+
+  // Shared Sheet Capture Helper for PDF / JPEG / Transparent PNG
+  async function captureSheetCanvas(transparentBg = false) {
+    const handles = [
+      splitHandle,
+      cutlineBadge,
+      document.getElementById('resizeSheetRight'),
+      document.getElementById('resizeSheetBottom'),
+      document.getElementById('resizeSheetCorner'),
+      document.getElementById('resizeContentRight'),
+      document.getElementById('resizeContentBottom'),
+      document.getElementById('resizeContentCorner')
+    ];
+    handles.forEach(h => h.style.visibility = 'hidden');
+    if (transparentBg) {
+      calendarSheet.classList.add('transparent-capture');
     }
-    
-    let name = document.getElementById('customerName').value.trim() || '名称未設定';
-    let dateStr = getCurrentDateString();
-    let fileName = `${dateStr}・${name}様見積依頼書.pdf`;
-
-    const element = document.getElementById('orderDocument');
-    const originalShadow = element.style.boxShadow;
-    element.style.boxShadow = 'none';
 
     try {
-        const canvas = await html2canvas(element, { scale: 2 });
-        const imgData = canvas.toDataURL('image/png');
-        
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF('p', 'mm', 'a4');
-        
-        const pdfWidth = doc.internal.pageSize.getWidth() - 20; 
-        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-        
-        doc.addImage(imgData, 'PNG', 10, 10, pdfWidth, pdfHeight);
-        doc.save(fileName); 
-    } catch (error) {
-        alert("PDFの生成に失敗しました。");
-        console.error(error);
+      return await html2canvas(calendarSheet, {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: transparentBg ? null : '#ffffff'
+      });
     } finally {
-        element.style.boxShadow = originalShadow;
+      if (transparentBg) {
+        calendarSheet.classList.remove('transparent-capture');
+      }
+      handles.forEach(h => h.style.visibility = 'visible');
     }
-}
+  }
 
-// 図面のPDF出力 (実寸・1ページ・色付き・5mm間隔・Illustrator変換可能なネイティブベクター描画)
-async function exportDrawingPDF() {
-    if (orderItems.length === 0) {
-        alert("見積依頼リストが空です。"); return;
-    }
-    
-    let name = document.getElementById('customerName').value.trim() || '名称未設定';
-    let dateStr = getCurrentDateString();
-    let fileName = `${dateStr}・${name}様図面.pdf`;
+  // Direct PDF Generation
+  document.getElementById('downloadPdfBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('downloadPdfBtn');
+    const originalText = btn.textContent;
+    btn.textContent = 'PDF生成中...';
+    btn.disabled = true;
 
-    // 1. 全体の用紙サイズを計算（左右5mmマージン＋各図形と5mmの隙間）
-    let totalW = 10; 
-    let maxH = 0;
+    try {
+      const canvas = await captureSheetCanvas(false);
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const { jsPDF } = window.jspdf;
+      const wMm = state.sheetWidthMm;
+      const hMm = state.sheetHeightMm;
+      const orientation = wMm > hMm ? 'l' : 'p';
 
-    orderItems.forEach(item => {
-        if (item.actualH > maxH) maxH = item.actualH;
-    });
-
-    if (orderItems.length > 0) {
-        totalW += orderItems.reduce((sum, item) => sum + item.actualW, 0);
-        totalW += (orderItems.length - 1) * 5; 
-    }
-    
-    // ヘッダーの高さ(15mm)と上下のマージン(10mm)を加算
-    let headerH = 15;
-    let totalH = maxH + headerH + 10; 
-
-    // イラストレーターで編集できるPDFを生成
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({
-        orientation: totalW > totalH ? 'l' : 'p',
+      const pdf = new jsPDF({
+        orientation: orientation,
         unit: 'mm',
-        format: [totalW, totalH]
-    });
+        format: [wMm, hMm]
+      });
 
-    // 2. 文字化けを完全に防ぐため、名前と日付のヘッダーのみ画像化してPDFに貼付
-    const headerDiv = document.createElement('div');
-    headerDiv.style.position = 'fixed';
-    headerDiv.style.top = '-9999px';
-    headerDiv.style.left = '-9999px';
-    headerDiv.style.background = '#ffffff';
-    headerDiv.style.display = 'flex';
-    headerDiv.style.justifyContent = 'space-between';
-    headerDiv.style.alignItems = 'center';
-    headerDiv.style.width = `${totalW}mm`; 
-    headerDiv.style.height = `${headerH}mm`;
-    headerDiv.style.padding = '5mm 5mm 0 5mm';
-    headerDiv.style.boxSizing = 'border-box';
-    headerDiv.style.fontFamily = '"Helvetica Neue", Arial, sans-serif';
-    
-    const nameDiv = document.createElement('div');
-    nameDiv.style.fontSize = '24px';
-    nameDiv.style.fontWeight = 'bold';
-    nameDiv.textContent = `${name} 様`;
-    
-    const dateDiv = document.createElement('div');
-    dateDiv.style.fontSize = '16px';
-    dateDiv.style.color = '#555';
-    dateDiv.textContent = dateStr;
+      pdf.addImage(imgData, 'JPEG', 0, 0, wMm, hMm);
+      const mStr = String(state.month).padStart(2, '0');
+      pdf.save(`calendar-${state.year}-${mStr}.pdf`);
+    } catch (err) {
+      alert('PDF生成中にエラーが発生しました。ブラウザ印刷機能をお試しください。');
+      console.error(err);
+    } finally {
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
+  });
 
-    headerDiv.appendChild(nameDiv);
-    headerDiv.appendChild(dateDiv);
-    document.body.appendChild(headerDiv);
+  // Direct JPEG Image Download
+  document.getElementById('downloadJpegBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('downloadJpegBtn');
+    const originalText = btn.textContent;
+    btn.textContent = 'JPEG生成中...';
+    btn.disabled = true;
 
     try {
-        const canvas = await html2canvas(headerDiv, { scale: 2 });
-        const imgData = canvas.toDataURL('image/png');
-        doc.addImage(imgData, 'PNG', 0, 0, totalW, headerH);
-    } catch (error) {
-        console.error("Header generation failed:", error);
+      const canvas = await captureSheetCanvas(false);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+      const mStr = String(state.month).padStart(2, '0');
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `calendar-${state.year}-${mStr}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (err) {
+      alert('JPEG生成中にエラーが発生しました。');
+      console.error(err);
     } finally {
-        document.body.removeChild(headerDiv);
+      btn.textContent = originalText;
+      btn.disabled = false;
     }
+  });
 
-    // 3. 各図形をIllustratorでパスとして認識される「ベクターデータ」で直接描画
-    let curX = 5; // 左から5mm
-    let curY = headerH + 5; // ヘッダーの下、5mm間隔を空けてスタート
+  // Direct Transparent PNG Image Download
+  document.getElementById('downloadPngBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('downloadPngBtn');
+    const originalText = btn.textContent;
+    btn.textContent = 'PNG生成中...';
+    btn.disabled = true;
 
-    orderItems.forEach(item => {
-        let pts = item.vertices;
-        let minX = Math.min(...pts.map(v => v.x));
-        let minY = Math.min(...pts.map(v => v.y));
+    try {
+      const canvas = await captureSheetCanvas(true);
+      const dataUrl = canvas.toDataURL('image/png');
+      const mStr = String(state.month).padStart(2, '0');
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `calendar-${state.year}-${mStr}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (err) {
+      alert('PNG生成中にエラーが発生しました。');
+      console.error(err);
+    } finally {
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
+  });
 
-        // 図形を描く起点の計算
-        let startX = curX + (pts[0].x - minX);
-        let startY = curY + (pts[0].y - minY);
+  document.getElementById('printBtn').addEventListener('click', () => {
+    window.print();
+  });
 
-        // 次のポイントへの相対座標の配列を生成
-        let pathLines = [];
-        for(let i = 1; i < pts.length; i++) {
-            pathLines.push([ pts[i].x - pts[i-1].x, pts[i].y - pts[i-1].y ]);
-        }
-
-        // 色と線の設定
-        doc.setFillColor(item.color.hex);
-        if (item.color.hex.toUpperCase() === '#FFFFFF') {
-            // 白色の場合は薄いグレーの枠線を付ける
-            doc.setDrawColor('#cccccc');
-            doc.setLineWidth(0.5);
-        } else {
-            // その他の色はフチにスキマが出来ないように同色の枠線を細く引く
-            doc.setDrawColor(item.color.hex);
-            doc.setLineWidth(0.1);
-        }
-
-        // jsPDFのネイティブ機能（ベクターパス）として描画
-        doc.lines(pathLines, startX, startY, [1, 1], 'FD', true);
-
-        // 次の図形の位置を現在の図形の幅 + 5mmの間隔ずらす
-        curX += item.actualW + 5;
-    });
-
-    doc.save(fileName); // 確実にダウンロードさせる
-}
+  // Initial Render
+  syncColorChipsUI();
+  renderColorStudioControls();
+  renderPresetSlots();
+  renderCalendar();
+  updateDimensions();
+  updateTypographyAndPositions();
 </script>
 </body>
 </html>
