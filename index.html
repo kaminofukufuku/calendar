@@ -23,6 +23,7 @@
     --cal-sat: #2563eb;
     --cal-bg: #ffffff;
     --cal-border: #cbd5e1;
+    --cal-border-width: 1px;
     --cal-font: 'Noto Sans JP', sans-serif;
     --scale-factor: 1;
     --font-size-mult: 1;
@@ -231,10 +232,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     width: 100%;
     height: 30px;
-    padding: 3px 6px;
+    padding: 3px 4px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     background: #fff;
@@ -248,15 +249,15 @@
   }
 
   .color-chip-swatch {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
     border: 1px solid rgba(0,0,0,0.18);
     flex-shrink: 0;
   }
 
   .color-chip-hex {
-    font-size: 10px;
+    font-size: 9px;
     font-family: monospace;
     color: #334155;
     font-weight: 700;
@@ -803,7 +804,7 @@
     font-size: calc(11px * var(--scale-factor) * var(--font-size-mult));
     font-weight: 700;
     padding-bottom: calc(4px * var(--scale-factor));
-    border-bottom: 1px solid var(--cal-border);
+    border-bottom: var(--cal-border-width) solid var(--cal-border);
   }
 
   .cal-days {
@@ -811,13 +812,13 @@
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     grid-auto-rows: 1fr;
-    border-left: 1px solid var(--cal-border);
-    border-top: 1px solid var(--cal-border);
+    border-left: var(--cal-border-width) solid var(--cal-border);
+    border-top: var(--cal-border-width) solid var(--cal-border);
   }
 
   .day-cell {
-    border-right: 1px solid var(--cal-border);
-    border-bottom: 1px solid var(--cal-border);
+    border-right: var(--cal-border-width) solid var(--cal-border);
+    border-bottom: var(--cal-border-width) solid var(--cal-border);
     padding: calc(3px * var(--scale-factor)) calc(4px * var(--scale-factor));
     display: flex;
     flex-direction: column;
@@ -911,7 +912,7 @@
 
   .cal-memo-sidebar {
     width: 24%;
-    border: 1px solid var(--cal-border);
+    border: var(--cal-border-width) solid var(--cal-border);
     border-radius: 4px;
     padding: calc(6px * var(--scale-factor));
     display: flex;
@@ -926,7 +927,7 @@
     font-size: calc(10px * var(--scale-factor) * var(--font-size-mult));
     font-weight: 700;
     color: var(--cal-accent);
-    border-bottom: 1px solid var(--cal-border);
+    border-bottom: var(--cal-border-width) solid var(--cal-border);
     padding-bottom: calc(3px * var(--scale-factor));
     margin-bottom: calc(4px * var(--scale-factor));
   }
@@ -1253,10 +1254,17 @@
           </div>
         </div>
 
+        <div class="row" style="margin-top:6px;" id="gridBorderWidthRow">
+          <div class="field">
+            <label>マスの線の太さ (<span id="gridBorderWidthVal">0.4</span>mm)</label>
+            <input type="range" id="gridBorderWidthSlider" min="0.1" max="2.0" step="0.1" value="0.4">
+          </div>
+        </div>
+
         <div class="row" style="margin-top:6px;">
           <div class="field">
-            <label>平日・土曜日・日祝・アクセント色（クリックして下部のスライダーで作成）</label>
-            <div style="display:flex;gap:5px;">
+            <label>各パーツの色（クリックして下部のスライダーで作成）</label>
+            <div style="display:flex;gap:4px;">
               <div style="flex:1;text-align:center;">
                 <button type="button" class="color-chip-btn active" data-target="weekday" id="chipBtnWeekday">
                   <span class="color-chip-swatch" id="chipSwatchWeekday" style="background:#1e293b;"></span>
@@ -1284,6 +1292,13 @@
                   <span class="color-chip-hex" id="chipHexAccent">#1E3A8A</span>
                 </button>
                 <span style="font-size:10px;color:#1e3a8a;">アクセント</span>
+              </div>
+              <div style="flex:1;text-align:center;">
+                <button type="button" class="color-chip-btn" data-target="border" id="chipBtnBorder">
+                  <span class="color-chip-swatch" id="chipSwatchBorder" style="background:#cbd5e1;"></span>
+                  <span class="color-chip-hex" id="chipHexBorder">#CBD5E1</span>
+                </button>
+                <span style="font-size:10px;color:#64748b;">マス線</span>
               </div>
             </div>
 
@@ -1541,6 +1556,8 @@
     photoOffsetY: 0,
     dayAlign: 'left', // 'left' | 'center' | 'right'
     showGridBorders: true,
+    gridBorderWidthMm: 0.4,
+    borderColor: '#cbd5e1',
     dayOffsetX: 0,
     dayOffsetY: 0,
     overallFontMult: 1.0,
@@ -1558,7 +1575,7 @@
   };
 
   // Active Color Studio State
-  let activeColorTarget = 'weekday'; // 'weekday' | 'sat' | 'sun' | 'accent'
+  let activeColorTarget = 'weekday'; // 'weekday' | 'sat' | 'sun' | 'accent' | 'border'
   let activeColorMode = 'rgb'; // 'rgb' | 'hsl' | 'cmyk' | 'hex'
 
   const monthNamesEn = [
@@ -1706,6 +1723,7 @@
     if (target === 'weekday') return state.weekdayColor;
     if (target === 'sat') return state.satColor;
     if (target === 'sun') return state.sunColor;
+    if (target === 'border') return state.borderColor;
     return state.accentColor;
   }
 
@@ -1723,6 +1741,9 @@
     } else if (target === 'accent') {
       state.accentColor = cleanHex;
       document.documentElement.style.setProperty('--cal-accent', cleanHex);
+    } else if (target === 'border') {
+      state.borderColor = cleanHex;
+      document.documentElement.style.setProperty('--cal-border', cleanHex);
     }
     syncColorChipsUI();
     if (reRenderControls) renderColorStudioControls();
@@ -1733,7 +1754,8 @@
       { key: 'weekday', swatchId: 'chipSwatchWeekday', hexId: 'chipHexWeekday', val: state.weekdayColor },
       { key: 'sat', swatchId: 'chipSwatchSat', hexId: 'chipHexSat', val: state.satColor },
       { key: 'sun', swatchId: 'chipSwatchSun', hexId: 'chipHexSun', val: state.sunColor },
-      { key: 'accent', swatchId: 'chipSwatchAccent', hexId: 'chipHexAccent', val: state.accentColor }
+      { key: 'accent', swatchId: 'chipSwatchAccent', hexId: 'chipHexAccent', val: state.accentColor },
+      { key: 'border', swatchId: 'chipSwatchBorder', hexId: 'chipHexBorder', val: state.borderColor }
     ];
     map.forEach(item => {
       const h = normalizeHex(item.val);
@@ -1749,7 +1771,8 @@
       weekday: '編集中: 平日',
       sat: '編集中: 土曜日',
       sun: '編集中: 日・祝日',
-      accent: '編集中: アクセント色'
+      accent: '編集中: アクセント色',
+      border: '編集中: マス線色'
     };
     badge.textContent = targetNames[activeColorTarget] || '編集中';
 
@@ -1934,6 +1957,8 @@
       photoRatio: Math.round(state.photoRatio),
       dayAlign: state.dayAlign,
       showGridBorders: state.showGridBorders,
+      gridBorderWidthMm: state.gridBorderWidthMm,
+      borderColor: state.borderColor,
       dayOffsetX: Math.round(state.dayOffsetX),
       dayOffsetY: Math.round(state.dayOffsetY),
       overallFontMult: state.overallFontMult,
@@ -1964,6 +1989,8 @@
     state.photoRatio = preset.photoRatio ?? 58;
     state.dayAlign = preset.dayAlign ?? 'left';
     state.showGridBorders = preset.showGridBorders ?? true;
+    state.gridBorderWidthMm = preset.gridBorderWidthMm ?? (preset.gridBorderWidth ? Number((preset.gridBorderWidth / state.pxPerMm).toFixed(1)) : 0.4);
+    state.borderColor = preset.borderColor ?? '#cbd5e1';
     state.dayOffsetX = preset.dayOffsetX ?? 0;
     state.dayOffsetY = preset.dayOffsetY ?? 0;
     state.overallFontMult = preset.overallFontMult ?? 1.0;
@@ -1994,8 +2021,13 @@
       btn.classList.toggle('active', btn.dataset.align === state.dayAlign);
     });
 
-    // Grid border & Memo sidebar
+    // Grid border, border width & Memo sidebar
     document.getElementById('gridBorderSelect').value = state.showGridBorders ? 'show' : 'hide';
+    document.getElementById('gridBorderWidthSlider').value = state.gridBorderWidthMm;
+    document.getElementById('gridBorderWidthVal').textContent = state.gridBorderWidthMm.toFixed(1);
+    document.getElementById('gridBorderWidthRow').style.display = state.showGridBorders ? 'flex' : 'none';
+    document.documentElement.style.setProperty('--cal-border-width', `${(state.gridBorderWidthMm * state.pxPerMm).toFixed(2)}px`);
+
     document.getElementById('memoSidebarSelect').value = state.memoSidebar;
     const sb = document.getElementById('calMemoSidebar');
     if (state.memoSidebar === 'show') sb.classList.remove('hidden');
@@ -2006,6 +2038,7 @@
     document.documentElement.style.setProperty('--cal-sat', state.satColor);
     document.documentElement.style.setProperty('--cal-sun', state.sunColor);
     document.documentElement.style.setProperty('--cal-accent', state.accentColor);
+    document.documentElement.style.setProperty('--cal-border', state.borderColor);
     syncColorChipsUI();
     renderColorStudioControls();
 
@@ -2801,11 +2834,23 @@
     });
   });
 
-  // Grid Borders Toggle
+  // Grid Borders Toggle & Line Width
   document.getElementById('gridBorderSelect').addEventListener('change', (e) => {
     state.showGridBorders = e.target.value === 'show';
-    if (state.showGridBorders) calGridWrapper.classList.remove('no-borders');
-    else calGridWrapper.classList.add('no-borders');
+    if (state.showGridBorders) {
+      calGridWrapper.classList.remove('no-borders');
+      document.getElementById('gridBorderWidthRow').style.display = 'flex';
+    } else {
+      calGridWrapper.classList.add('no-borders');
+      document.getElementById('gridBorderWidthRow').style.display = 'none';
+    }
+  });
+
+  document.getElementById('gridBorderWidthSlider').addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    state.gridBorderWidthMm = val;
+    document.getElementById('gridBorderWidthVal').textContent = val.toFixed(1);
+    document.documentElement.style.setProperty('--cal-border-width', `${(val * state.pxPerMm).toFixed(2)}px`);
   });
 
   // Font & Position Sliders/Resets
