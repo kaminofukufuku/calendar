@@ -839,8 +839,12 @@
     border-bottom: none;
   }
 
+  /* Keep cell borders at full opacity & thickness; dim only the day number inside */
   .day-cell.other-month {
     background: rgba(248, 250, 252, 0.65);
+  }
+
+  .day-cell.other-month .day-num {
     opacity: 0.42;
   }
 
